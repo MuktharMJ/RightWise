@@ -9,7 +9,7 @@ Sai Rishit Sunku and MJ Mukthar
 
 ## Project status
 
-This branch contains a pre-event UI prototype, separate from the proposed January build. It includes a responsive landing page, animated Three.js mascot, Framer Motion transitions, account screens, six searchable topics, guided drafts, a case list and an official resource directory.
+This branch contains a pre-event UI prototype, separate from the proposed January build. It includes a responsive landing page, animated Three.js mascot, Framer Motion transitions, account screens, ten searchable topics, guided drafts, a case list and an official resource directory.
 
 ## Local preview
 
@@ -29,8 +29,20 @@ A student who has paid for an order that never arrived may have a receipt, a can
 2. **Get Help** — Answer questions about an incident. Review dates and details alongside the original text.
 3. **Take Action** — Check the evidence list, edit a complaint and download a PDF. The user decides whether to send it.
 
-The first end-to-end demo will cover a cancelled online order and an outstanding refund. Offline guides, multilingual access, secure evidence storage and reminders are future work.
+The first end-to-end demo will cover a cancelled online order and an outstanding refund. The prototype also provides English and Hindi pocket guide downloads, an encrypted local vault and calendar exports.
 
 ## Privacy and limits
 
 Use fictional examples in demos and tests. Never commit personal documents, real order details, contact information, credentials or private case notes. RightWise is intended for legal information and procedural guidance. It cannot determine entitlement or guarantee a result.
+
+## Explore the prototype
+
+- **Explore rights** filters by topic and stage. Hindi is available for guide summaries and pocket guides. Pocket downloads are plain text files.
+- **Ask RightWise** matches the question to local guides and shows source links. If a compatible browser already has its built-in LanguageModel available, it can also answer from the selected guide. Otherwise the app displays the matching guide text. Check generated answers against the source.
+- **Document reader** accepts pasted text, TXT and selectable text from the first 20 pages of a PDF. It extracts lines locally and can summarize with the browser model. It does not perform OCR.
+- **Evidence vault** encrypts files in browser storage with a separate passphrase. Clearing site data deletes the vault. Lost passphrases cannot be recovered. The case list and timeline are separate and unencrypted.
+- **Appearance** follows the system on first visit and remembers explicit choices locally. The header switch adapts TheUncoder’s Halftone effect. Reduced motion and browsers without View Transitions switch instantly.
+
+## Hosting
+
+Set NEXT_PUBLIC_SITE_URL to the public HTTPS origin before building to generate canonical links, robots.txt and sitemap.xml. The local preview defaults to http://127.0.0.1:3157. Use a Node server with persistent storage for SQLite. Keep private pages out of the sitemap. Use fictional data until the reviews above are complete.

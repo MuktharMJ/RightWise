@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { fresh, topics, tips, letter } from "../app/topics.ts";
 test("every situation has a preparation tip and a source", () => {
-  assert.equal(new Set(topics.map((t) => t.key)).size, 6);
+  assert.equal(new Set(topics.map((t) => t.key)).size, 10);
   for (const t of topics) {
     assert.equal(t.issues.length, tips[t.key].length);
     assert.equal(new URL(t.url).protocol, "https:");

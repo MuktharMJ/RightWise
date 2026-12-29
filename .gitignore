@@ -16,3 +16,4 @@ Thumbs.db
 
 .data/
 next-env.d.ts
+public/pdf.worker.min.mjs

@@ -3,7 +3,7 @@ import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.j
 const ink = 0x241733,
   white = 0xfffafa,
   yellow = 0xffb600,
-  lilac = 0x9561ed,
+  teal = 0x08ad94,
   blue = 0x537af6,
   mint = 0x3ec991,
   pink = 0xff819a,
@@ -120,17 +120,17 @@ function check(p, x, y, z, s) {
 }
 function paper(p) {
   box(p, 0xfffaff, 0, 0, 0, 1.48, 1.91, 0.24, 0.12);
-  box(p, lilac, -0.29, 0.52, 0.14, 0.52, 0.12, 0.05);
+  box(p, teal, -0.29, 0.52, 0.14, 0.52, 0.12, 0.05);
   for (let i = 0; i < 3; i++)
-    box(p, 0xb7a2e6, 0, 0.21 - i * 0.28, 0.14, 1, 0.09, 0.05);
+    box(p, 0x7bc4ba, 0, 0.21 - i * 0.28, 0.14, 1, 0.09, 0.05);
   ball(p, mint, 0.55, -0.51, 0.21, 0.43, 0.43, 0.12);
   check(p, 0.55, -0.51, 0.35, 0.56);
 }
 function book(p) {
-  box(p, 0x6434b6, 0, 0, 0, 1.56, 1.86, 0.43, 0.105);
+  box(p, 0x006d65, 0, 0, 0, 1.56, 1.86, 0.43, 0.105);
   box(p, 0xffefde, 0.06, 0, 0, 1.47, 1.75, 0.32);
-  box(p, lilac, 0, 0, 0.22, 1.56, 1.86, 0.13);
-  box(p, 0x7744e4, -0.63, 0, 0.24, 0.16, 1.8, 0.14);
+  box(p, teal, 0, 0, 0.22, 1.56, 1.86, 0.13);
+  box(p, 0x00847b, -0.63, 0, 0.24, 0.16, 1.8, 0.14);
   box(p, 0xff7187, 0.39, -0.85, 0.09, 0.18, 0.53, 0.04);
   let g = group(p, 0.06, 0.05, 0.31);
   g.scale.setScalar(0.53);
@@ -177,8 +177,8 @@ function shop(p) {
   star(g, 0xff743d, 0, 0, 0, 1);
 }
 function cap(p) {
-  cyl(p, 0x5730b5, 0, -0.21, 0, 0.72, 0.68);
-  box(p, 0x905ff2, 0, 0.19, 0, 1.95, 0.2, 1.95).rotation.y = Math.PI / 4;
+  cyl(p, 0x11756b, 0, -0.21, 0, 0.72, 0.68);
+  box(p, 0x0db8ac, 0, 0.19, 0, 1.95, 0.2, 1.95).rotation.y = Math.PI / 4;
   ball(p, yellow, 0, 0.32, 0, 0.13);
   tube(
     p,
@@ -215,9 +215,28 @@ function car(p) {
   }
   box(p, ink, 0, -0.38, 0.77, 0.67, 0.14, 0.05);
 }
+function care(g) {
+  bag(g);
+  box(g, white, 0, -0.16, 0.55, 0.8, 0.24, 0.15);
+  box(g, white, 0, -0.16, 0.55, 0.24, 0.8, 0.15);
+}
+function safety(g) {
+  shield(g);
+  g.children[0].material.color.setHex(0xcf4b67);
+  g.children[1].material.color.setHex(0xff738f);
+}
+function bank(g) {
+  box(g, 0x159375, 0, 0, 0, 2, 1.36, 0.24, 0.16);
+  box(g, yellow, -0.52, 0.16, 0.14, 0.41, 0.33, 0.05);
+  box(g, white, -0.3, -0.31, 0.14, 0.91, 0.09, 0.06);
+  ball(g, 0xff7554, 0.55, 0.26, 0.15, 0.22, 0.22, 0.04);
+  ball(g, yellow, 0.74, 0.26, 0.17, 0.22, 0.22, 0.04);
+}
 export function model(p, key) {
   const g = group(p);
-  ({ shop, cap, car, house, bag, shield, paper, book })[key](g);
+  ({ shop, cap, car, house, bag, shield, care, safety, bank, paper, book })[
+    key
+  ](g);
   g.rotation.set(key === "cap" ? 0.38 : 0.23, -0.42, -0.1);
   return g;
 }
@@ -237,7 +256,7 @@ function character(p) {
     let foot = group(g, k * 0.86, -1.63, 0.24);
     foot.rotation.z = k * 0.31;
     foot.rotation.y = k * 0.45;
-    ball(foot, 0x8250f6, 0, 0, 0, 0.41, 0.32, 0.54);
+    ball(foot, 0x009f90, 0, 0, 0, 0.41, 0.32, 0.54);
     ball(foot, white, 0, -0.13, 0.05, 0.43, 0.2, 0.57);
     for (let j = 0; j < 2; j++)
       box(foot, white, 0, 0.22 - j * 0.06, 0.27 + j * 0.11, 0.33, 0.072, 0.075);
@@ -339,10 +358,28 @@ export function scene(canvas, kind) {
     l.position.set(x, y, z);
     s.add(l);
   }
-  let hero, doc, badge;
+  let hero,
+    doc,
+    badge,
+    orbits = [];
   if (kind) model(s, kind);
   else {
     hero = character(s);
+    for (let i = 0; i < 3; i++) {
+      const g = group(s, 0, 0, -3.7);
+      const o = ring(g, white, 0, 0, 0, 2.54 + i * 0.19, 0.012);
+      o.material.transparent = true;
+      o.material.opacity = 0.53;
+      ball(
+        g,
+        [0xff9362, 0x0ab49a, 0xffdf49][i],
+        2.54 + i * 0.19,
+        0,
+        0,
+        0.09 + i * 0.017,
+      );
+      orbits.push(g);
+    }
     doc = model(s, "paper");
     doc.position.set(-2.35, 1.27, -1);
     doc.scale.setScalar(0.54);
@@ -353,7 +390,7 @@ export function scene(canvas, kind) {
     badge.rotation.z = -0.24;
     for (let [x, y, c, r] of [
       [-2.59, -0.55, 0xff9a21, 0.25],
-      [1.27, 1.72, 0x8852ff, 0.31],
+      [1.27, 1.72, 0x00a28a, 0.31],
       [2.92, 0.02, white, 0.2],
       [-1.29, 1.85, white, 0.23],
       [-2, -1.73, 0xff789c, 0.14],
@@ -364,6 +401,17 @@ export function scene(canvas, kind) {
   return {
     draw(t = 0, x = 0, y = 0) {
       if (hero) {
+        orbits.forEach((g, i) => {
+          g.rotation.order = "ZXY";
+          g.rotation.z = i * 1.06 + 0.19 * t + x * 0.22;
+          g.rotation.x = 1 + 0.17 * Math.sin(t * 0.62 + i) + y * 0.18;
+          g.rotation.y = 0.28 * Math.cos(t * 0.61 + i);
+          g.children[1].position.set(
+            (2.54 + i * 0.19) * Math.cos(t * 0.82 + i * 2),
+            (2.54 + i * 0.19) * Math.sin(t * 0.82 + i * 2),
+            0,
+          );
+        });
         hero.g.position.y = 0.09 * Math.sin(t * 1.8);
         hero.g.rotation.set(
           0.07 + y * 0.18,

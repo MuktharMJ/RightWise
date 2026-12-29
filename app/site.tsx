@@ -1,4 +1,5 @@
 "use client";
+import ThemeToggle from "./theme";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState, FormEvent } from "react";
@@ -29,15 +30,20 @@ import {
   House,
   Scale,
   LockKeyhole,
+  MessageCircle,
 } from "lucide-react";
+import { Workspace, Tools, Explore, routes } from "./tools";
+import "./tools.css";
+import { ParticleShield, Footer } from "./brand";
 import Hero from "./hero";
 import { topics, tips, letter, fresh, type Topic, type Case } from "./topics";
 type User = { id: number; name: string; email: string };
 const nav = [
-  ["/", "Home", House],
+  ["/ask", "Ask RightWise", MessageCircle],
   ["/explore", "Explore rights", Compass],
   ["/cases", "My cases", FolderOpen],
-  ["/resources", "Resources", BookOpen],
+  ["/tools", "Tools", BookOpen],
+  ["/emergency", "Emergency", LifeBuoy],
 ] as const;
 function Logo() {
   return (
@@ -50,7 +56,7 @@ function Logo() {
   );
 }
 function TopicGrid({
-  list = topics,
+  list = topics.slice(0, 6),
   guide = false,
 }: {
   list?: Topic[];
@@ -117,8 +123,8 @@ function Home() {
             <Link className="btn" href="/help">
               Get guidance <ArrowRight />
             </Link>
-            <Link className="btn light" href="/explore">
-              <BookOpen /> Explore rights
+            <Link className="btn light" href="/ask">
+              <MessageCircle /> Ask RightWise
             </Link>
           </div>
         </motion.div>
@@ -133,6 +139,7 @@ function Home() {
         </div>
         <TopicGrid />
       </section>
+      <Tools home />
       <section className="wide">
         <img src="/paper.webp" alt="" />
         <div>
@@ -242,6 +249,9 @@ function Guide({ t }: { t: Topic }) {
       </div>
       <div className="panel">
         <h2>What to gather</h2>
+        <Link className="more" href={"/ask/" + t.key}>
+          Ask RightWise about this topic →
+        </Link>
         <p>
           Keep a dated copy of what happened. These records may help you explain
           your situation.
@@ -340,8 +350,11 @@ function Auth({ signup, done }: { signup: boolean; done: (u: User) => void }) {
   return (
     <section className="auth">
       <div className="artpanel">
-        <Hero />
-        <h2>Your rights, in plain language.</h2>
+        <div className="orbit">
+          <ParticleShield />
+        </div>
+        <h2>Know your rights.</h2>
+        <p>Take the next step with confidence.</p>
       </div>
       <form onSubmit={submit}>
         <h1>{signup ? "Create an account" : "Welcome back!"}</h1>
@@ -469,6 +482,11 @@ function Wizard({
         {step === 0 ? (
           <>
             <h2>Tell us what happened</h2>
+            <div className="chips">
+              <Link href={"/ask/" + t.key}>Ask RightWise</Link>
+              <Link href="/documents">Review a document</Link>
+              <Link href="/emergency">Urgent help</Link>
+            </div>
             <p>
               Use general details. Leave out IDs, payment credentials and other
               sensitive information.
@@ -548,6 +566,12 @@ function Wizard({
         ) : (
           <>
             <h2>Review your draft</h2>
+            {c.id && (
+              <div className="chips">
+                <Link href={"/timeline/" + c.id}>Timeline & reminders</Link>
+                <Link href={"/vault/" + c.id}>Add evidence</Link>
+              </div>
+            )}
             <p>
               This editable template uses your answers. Check the facts before
               sharing. Nothing is sent automatically.
@@ -719,12 +743,21 @@ export default function Site() {
           missing
         )
       ) : (
-        <Library help={false} />
+        <Explore />
       )
     ) : section === "help" && !key ? (
       <Library help />
-    ) : !ready ? (
+    ) : !ready && !["emergency", "offline", "tools"].includes(section) ? (
       <div className="empty">Opening workspace…</div>
+    ) : routes.includes(section) ? (
+      <Workspace
+        key={bucket + path}
+        section={section}
+        id={key}
+        cases={cases}
+        update={update}
+        bucket={bucket}
+      />
     ) : ["login", "signup", "account"].includes(section) ? (
       user ? (
         profile
@@ -755,11 +788,15 @@ export default function Site() {
             </div>
             {cases.map((c) => (
               <div className="row case" key={c.id}>
+                <Link className="more track" href={"/timeline/" + c.id}>
+                  Timeline
+                </Link>
                 <Link href={"/cases/" + c.id}>
                   <h3>{c.issue}</h3>
                   <p>
                     {c.closed ? "Resolved" : "Open"} · {c.date} ·{" "}
-                    {c.proof.length} records checked
+                    {c.proof.length} records checked{" "}
+                    {c.due && " · Follow up " + c.due}
                   </p>
                 </Link>
                 <button
@@ -816,12 +853,9 @@ export default function Site() {
           {nav.map(([url, name, Icon]) => (
             <Link
               key={url}
-              className={
-                (url === "/" ? path === "/" : path.startsWith(url))
-                  ? "active"
-                  : ""
-              }
+              className={path.startsWith(url) ? "active" : ""}
               href={url}
+              data-section={url}
               onClick={() => O(false)}
             >
               <Icon />
@@ -833,6 +867,10 @@ export default function Site() {
           </Link>
         </nav>
         <div className="actions">
+          <ThemeToggle />
+          <Link className="quickSOS" href="/emergency">
+            SOS
+          </Link>
           <Link className="login" href={user ? "/account" : "/login"}>
             {user ? (
               <>
@@ -869,17 +907,7 @@ export default function Site() {
       >
         {page}
       </motion.main>
-      <footer>
-        <Logo />
-        <small>
-          Legal information for India. For personal advice, consult a qualified
-          lawyer.
-        </small>
-        <Link className="more" href="/resources">
-          <LifeBuoy />
-          Find help
-        </Link>
-      </footer>
+      <Footer />
     </MotionConfig>
   );
 }

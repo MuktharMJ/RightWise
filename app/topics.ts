@@ -1,3 +1,4 @@
+import { extra, additionalTips } from "./extra.ts";
 export const topics = [
   {
     key: "shop",
@@ -21,7 +22,7 @@ export const topics = [
   {
     key: "cap",
     title: "Student rights",
-    color: "#eee6ff",
+    color: "#dcf7f2",
     name: "UGC e-Samadhan",
     url: "https://samadhaan.ugc.ac.in/",
     hint: "Campus notices, fees and grievances",
@@ -97,6 +98,7 @@ export const topics = [
     goal: "Request an investigation",
   },
 ];
+topics.push(...extra);
 export type Topic = (typeof topics)[number];
 export type Case = {
   id: string;
@@ -108,6 +110,8 @@ export type Case = {
   proof: string[];
   draft: string;
   closed: boolean;
+  events?: { date: string; note: string }[];
+  due?: string;
   date: string;
 };
 export const fresh = (topic: Topic): Case => ({
@@ -138,6 +142,7 @@ export function letter(c: Case) {
 }
 
 export const tips: Record<string, string[]> = {
+  ...additionalTips,
   shop: [
     "Compare the promised refund date with your payment record. Ask the seller for a refund reference before following up.",
     "Photograph the damage and packaging. Note when you opened the parcel and what the seller offered.",
