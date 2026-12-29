@@ -1,4 +1,5 @@
 "use client";
+import { useLanguage } from "./language";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { motion, useReducedMotion } from "framer-motion";
@@ -31,6 +32,7 @@ const links = [
   ],
 ] as const;
 export function Footer() {
+  const { tr, lang } = useLanguage();
   const router = useRouter(),
     [q, Q] = useState(""),
     reduce = useReducedMotion();
@@ -39,8 +41,8 @@ export function Footer() {
       <div className="footinside">
         <div className="footTop">
           <div>
-            <h2>What’s on your mind?</h2>
-            <p>Search the rights library.</p>
+            <h2>{tr("What’s on your mind?")}</h2>
+            <p>{tr("Search the rights library.")}</p>
           </div>
           <form
             onSubmit={(e) => {
@@ -55,13 +57,13 @@ export function Footer() {
             }}
           >
             <input
-              aria-label="Search the rights library"
-              placeholder="Try “deposit” or “refund”"
+              aria-label={tr("Search the rights library")}
+              placeholder={tr("Try “deposit” or “refund”")}
               required
               value={q}
               onChange={(e) => Q(e.target.value)}
             />
-            <button aria-label="Search topics">
+            <button aria-label={tr("Search topics")}>
               <ArrowRight />
             </button>
           </form>
@@ -99,16 +101,16 @@ export function Footer() {
         <div className="footlinks">
           {links.map(([title, ...items]) => (
             <div key={title}>
-              <b>{title}</b>
+              <b>{tr(title)}</b>
               {items.map(([name, url]) => (
                 <Link href={url} key={url}>
-                  {name}
+                  {tr(name)}
                 </Link>
               ))}
             </div>
           ))}
           <button
-            aria-label="Back to top"
+            aria-label={tr("Back to top")}
             onClick={() =>
               window.scrollTo({
                 top: 0,
@@ -120,10 +122,11 @@ export function Footer() {
           </button>
         </div>
         <div className="footbase">
-          <ShieldCheck /> RightWise · India{" "}
+          <ShieldCheck /> {tr("RightWise · India")}{" "}
           <small>
-            General information only. Consult a qualified lawyer for advice on
-            your situation.
+            {tr(
+              "General information only. Consult a qualified lawyer for advice on your situation.",
+            )}{" "}
           </small>
         </div>
       </div>

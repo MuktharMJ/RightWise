@@ -37,8 +37,8 @@ Use fictional examples in demos and tests. Never commit personal documents, real
 
 ## Explore the prototype
 
-- **Explore rights** filters by topic and stage. Hindi is available for guide summaries and pocket guides. Pocket downloads are plain text files.
-- **Ask RightWise** matches the question to local guides and shows source links. If a compatible browser already has its built-in LanguageModel available, it can also answer from the selected guide. Otherwise the app displays the matching guide text. Check generated answers against the source.
+- **Explore rights** offers 30 situations across 10 categories. Filter by stage and role, expand a checklist, or bookmark guides in the current browser. Pocket downloads are plain text in the selected language.
+- **Ask RightWise** accepts typed questions, editable speech dictation and one PDF or TXT attachment at a time. Remove the file or reset the conversation to stop using it for future questions. Earlier excerpts stay visible until reset. The app matches questions to local guides and shows source links. If a compatible browser already has its built-in LanguageModel available, it can also answer from the selected guide. Otherwise the app displays the matching guide text. Check generated answers against the source.
 - **Document reader** accepts pasted text, TXT and selectable text from the first 20 pages of a PDF. It extracts lines locally and can summarize with the browser model. It does not perform OCR.
 - **Evidence vault** encrypts files in browser storage with a separate passphrase. Clearing site data deletes the vault. Lost passphrases cannot be recovered. The case list and timeline are separate and unencrypted.
 - **Appearance** follows the system on first visit and remembers explicit choices locally. The header switch adapts TheUncoder’s Halftone effect. Reduced motion and browsers without View Transitions switch instantly.
@@ -46,3 +46,15 @@ Use fictional examples in demos and tests. Never commit personal documents, real
 ## Hosting
 
 Set NEXT_PUBLIC_SITE_URL to the public HTTPS origin before building to generate canonical links, robots.txt and sitemap.xml. The local preview defaults to http://127.0.0.1:3157. Use a Node server with persistent storage for SQLite. Keep private pages out of the sitemap. Use fictional data until the reviews above are complete.
+
+## Languages and accessibility
+
+Use the language button in the header to choose English or a scheduled Indian language. Each selection loads one static catalog from public/languages and persists in the browser. Urdu, Kashmiri and Sindhi use a right-to-left layout. Meitei uses Bengali script. Bookmarks and case identifiers stay consistent when the interface changes. User input, original document excerpts, existing drafts and chat history retain their original wording.
+
+The translated catalogs are machine-assisted drafts generated offline from interface and guide text with AI4Bharat IndicTrans2 (Gala et al., TMLR 2023, en-indic-dist-200M). No private documents were used for translation. Native-speaker and legal review are still required before public use. Verify high-stakes details against the original official sources. Some low-resource languages may have mixed scripts. Check font coverage on target devices.
+
+Speech uses the browser SpeechRecognition API with the selected locale after confirmation. The browser may process speech remotely. Support varies by device and language. Review the transcript before sending. Attachments are processed locally with the document reader limits and are never added to the vault automatically. On-device AI only receives a short extract, with a 5,000-character source budget. Without the model, the app shows original excerpts and related guides. Matching is keyword-based and can miss non-English phrasing.
+
+## File handling
+
+Ask RightWise and Document Reader accept one PDF with selectable text or one UTF-8 TXT file at a time. The vault also accepts JPG, PNG and WebP. The maximum size per file is 10 MB (10,000,000 bytes). The progress bar represents local processing stages, including file checks, reading and, in the vault, encryption and storage. Pause and cancel apply at the next processing checkpoint, before committing the result. The retry control opens the file picker again. Rejection leaves the previous content in place. File validation checks common format errors and does not scan for malware. The vault stores PDF originals without text extraction.

@@ -1,3 +1,6 @@
+import { useUpload } from "./upload";
+import { useRef } from "react";
+import { useLanguage } from "./language";
 import { get, set, del } from "idb-keyval";
 import { useState, useEffect } from "react";
 import { LockKeyhole, Download, Trash2, Upload } from "lucide-react";
@@ -33,6 +36,9 @@ export function Vault({
   cases: Case[];
   selected?: string;
 }) {
+  const { tr, lang } = useLanguage();
+  const transfer = useUpload(true),
+    picker = useRef<HTMLInputElement>(null);
   const db = "files:" + bucket;
   const [exists, E] = useState<boolean | null>(null),
     [busy, B] = useState(false),
@@ -46,11 +52,14 @@ export function Vault({
   useEffect(() => {
     get(db)
       .then((x) => E(!!x))
-      .catch(() => M("This browser does not allow local storage."));
+      .catch(() => M(tr("This browser does not allow local storage.")));
   }, [db]);
   useEffect(() => {
     if (!session) return;
-    const id = setTimeout(() => S(null), 300000);
+    const id = setTimeout(() => {
+      transfer.clear();
+      S(null);
+    }, 300000);
     return () => clearTimeout(id);
   }, [session]);
   async function unlock(password: string) {
@@ -88,41 +97,48 @@ export function Vault({
       E(true);
       S({ v, key, meta });
     } catch {
-      M("Cannot open this vault. Check your passphrase and browser storage.");
+      M(
+        tr(
+          "Cannot open this vault. Check your passphrase and browser storage.",
+        ),
+      );
     } finally {
       B(false);
     }
   }
   async function upload(f: File) {
-    if (!f || !session) return;
-    if (f.size > 10 * 1024 * 1024) return M("Choose a file under 10 MB.");
-    if (!/\.(pdf|png|jpe?g|txt|webp)$/i.test(f.name))
-      return M("Use a PDF, JPG, PNG, WebP or text file.");
+    if (!f || !session || busy) return;
     B(true);
     M("");
     try {
-      const { key, v, meta } = session;
-      const details = {
-        name: f.name,
-        date: new Date().toLocaleDateString("en-IN"),
-        caseId: linked,
-        size: f.size,
-      };
-      const record = {
-        file: await encrypt(key, await f.arrayBuffer()),
-        info: await encrypt(key, encode(JSON.stringify(details))),
-      };
-      const next = { ...v, items: [record, ...v.items] };
-      await set(db, next);
-      S({ key, v: next, meta: [details, ...meta] });
-    } catch {
-      M("File not saved. Check browser storage space.");
+      await transfer.run(f, async (step) => {
+        const { key, v, meta } = session;
+        const details = {
+          name: f.name,
+          date: new Date().toLocaleDateString("en-IN"),
+          caseId: linked,
+          size: f.size,
+        };
+        const bytes = await f.arrayBuffer();
+        await step(43);
+        const record = {
+          file: await encrypt(key, bytes),
+          info: await encrypt(key, encode(JSON.stringify(details))),
+        };
+        await step(78);
+        const next = { ...v, items: [record, ...v.items] };
+        return async () => {
+          await set(db, next);
+          S({ key, v: next, meta: [details, ...meta] });
+        };
+      });
     } finally {
       B(false);
     }
   }
   async function remove(i: number) {
-    if (!confirm("Remove this file from the vault?")) return;
+    if (!confirm(tr("Remove this file from the vault?"))) return;
+    transfer.clear();
     B(true);
     try {
       const v = {
@@ -132,7 +148,7 @@ export function Vault({
       await set(db, v);
       S({ ...session, v, meta: session.meta.filter((_, j) => i !== j) });
     } catch {
-      M("File could not be removed.");
+      M(tr("File could not be removed."));
     } finally {
       B(false);
     }
@@ -148,7 +164,7 @@ export function Vault({
       a.click();
       setTimeout(() => URL.revokeObjectURL(a.href), 30000);
     } catch {
-      M("Unable to decrypt this file.");
+      M(tr("Unable to decrypt this file."));
     }
   }
   return (
@@ -156,28 +172,30 @@ export function Vault({
       <section className="panel">
         <h2>
           {session
-            ? "Add evidence"
+            ? tr("Add evidence")
             : exists
-              ? "Unlock your vault"
-              : "Create a local vault"}
+              ? tr("Unlock your vault")
+              : tr("Create a local vault")}
         </h2>
         {session ? (
           <>
             <label>
-              Link to a case
+              {tr("Link to a case")}{" "}
               <select value={linked} onChange={(e) => L(e.target.value)}>
-                <option value="">No case</option>
+                <option value="">{tr("No case")}</option>
                 {cases.map((c) => (
                   <option key={c.id} value={c.id}>
-                    {c.issue} · {c.date}
+                    {tr(c.issue)} · {c.date}
                   </option>
                 ))}
               </select>
             </label>
             <label className="drop">
               <Upload />
-              Select a file
+              {tr("Select a file")}{" "}
               <input
+                ref={picker}
+                className="localizedFile"
                 type="file"
                 disabled={busy}
                 accept=".jpg,.jpeg,.png,.webp,.txt,.pdf"
@@ -187,13 +205,22 @@ export function Vault({
                 }}
               />
             </label>
+            {transfer.card(() => picker.current?.click())}
             <p>
-              PDF, TXT or images up to 10 MB. Deleting a case leaves its files
-              here.
+              {tr(
+                "PDF, TXT or images up to 10 MB. Deleting a case leaves its files here.",
+              )}{" "}
             </p>
-            <button className="btn" disabled={busy} onClick={() => S(null)}>
+            <button
+              className="btn"
+              disabled={busy}
+              onClick={() => {
+                transfer.clear();
+                S(null);
+              }}
+            >
               <LockKeyhole />
-              Lock vault
+              {tr("Lock vault")}{" "}
             </button>
           </>
         ) : (
@@ -205,48 +232,56 @@ export function Vault({
             }}
           >
             <p>
-              Files and names are encrypted on this browser. Clearing site data
-              removes them. Keep original copies and a separate passphrase.
-              There is no recovery.
+              {tr(
+                "Files and names are encrypted on this browser. Clearing site data removes them. Keep original copies and a separate passphrase. There is no recovery.",
+              )}{" "}
             </p>
             <label>
-              Vault passphrase
+              {tr("Vault passphrase")}{" "}
               <input
                 type="password"
                 required
                 autoComplete="off"
                 name="pass"
                 minLength={12}
-                placeholder="12 or more characters"
+                placeholder={tr("12 or more characters")}
               />
             </label>
             <button className="btn" disabled={busy || exists === null}>
               <LockKeyhole />
-              {busy ? "Opening…" : exists ? "Unlock" : "Create vault"}
+              {busy
+                ? tr("Opening…")
+                : exists
+                  ? tr("Unlock")
+                  : tr("Create vault")}
             </button>
           </form>
         )}
-        {msg && <p role="alert">{msg}</p>}
+        {msg && <p role="alert">{tr(msg)}</p>}
       </section>
       <section className="panel results">
         {session ? (
           <>
-            <h2>{session.meta.length} files</h2>
+            <h2>{session.meta.length}</h2>
             {session.meta.map((m, i) => (
               <div className="event" key={i}>
                 <div>
                   <b>{m.name}</b>
                   <small>
-                    {m.date} · {Math.ceil(m.size / 1024)} KB ·{" "}
-                    {cases.find((c) => c.id === m.caseId)?.issue || "Unlinked"}
+                    {m.date} · {Math.ceil(m.size / 1024)} {tr("KB ·")}{" "}
+                    {tr(cases.find((c) => c.id === m.caseId)?.issue || "") ||
+                      tr("Unlinked")}
                   </small>
                 </div>
-                <button aria-label="Download file" onClick={() => retrieve(i)}>
+                <button
+                  aria-label={tr("Download file")}
+                  onClick={() => retrieve(i)}
+                >
                   <Download />
                 </button>
                 <button
                   disabled={busy}
-                  aria-label="Delete file"
+                  aria-label={tr("Delete file")}
                   onClick={() => remove(i)}
                 >
                   <Trash2 />
@@ -254,17 +289,19 @@ export function Vault({
               </div>
             ))}
             <p>
-              Locks after five minutes without a file change. Downloaded copies
-              are unencrypted.
+              {tr(
+                "Locks after five minutes without a file change. Downloaded copies are unencrypted.",
+              )}{" "}
             </p>
           </>
         ) : (
           <div className="empty">
             <img src="/shield.webp" alt="" width={125} />
-            <h3>Private file storage</h3>
+            <h3>{tr("Private file storage")}</h3>
             <p>
-              Only files in this vault use your passphrase. Drafts and timeline
-              entries are separate.
+              {tr(
+                "Only files in this vault use your passphrase. Drafts and timeline entries are separate.",
+              )}{" "}
             </p>
           </div>
         )}

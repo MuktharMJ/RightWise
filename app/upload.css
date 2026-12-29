@@ -1,0 +1,238 @@
+.transfer {
+  --meter: #4279f2;
+  position: relative;
+  isolation: isolate;
+  margin: 20px 0 12px;
+  flex: none;
+  min-width: 0;
+}
+.chat .transfer {
+  margin: 14px 18px 2px;
+}
+.transfer:before,
+.transfer:after {
+  content: "";
+  position: absolute;
+  inset: -6px 10px 12px;
+  border: 1px solid var(--line);
+  background: var(--soft);
+  border-radius: 18px;
+  z-index: -1;
+}
+.transfer:after {
+  inset: -11px 21px 20px;
+  opacity: 0.55;
+  z-index: -2;
+}
+.transferFace {
+  background: white;
+  border-radius: 18px;
+  padding: 16px;
+  box-shadow:
+    0 6px 20px #092d2410,
+    0 2px 4px #092d2408;
+  border: 1px solid var(--line);
+  position: relative;
+  overflow: hidden;
+}
+html[data-theme="dark"] .transferFace {
+  background: #193b34;
+}
+.fileTop,
+.fileBottom {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.fileIcon {
+  position: relative;
+  flex: none;
+  margin-inline-end: 5px;
+}
+.fileIcon i {
+  font:
+    800 10px/1 "DM Sans Variable",
+    sans-serif;
+  display: grid;
+  place-items: end center;
+  width: 36px;
+  height: 44px;
+  padding-bottom: 8px;
+  border-radius: 6px;
+  background: linear-gradient(145deg, #5ac8c2, #007968);
+  color: white;
+  clip-path: polygon(0 0, 65% 0, 100% 28%, 100% 100%, 0 100%);
+  box-shadow: inset 0 0 5px #ffffff75;
+}
+.fileIcon[data-type="PDF"] i {
+  background: linear-gradient(145deg, #ff7e8b, #ed284f);
+}
+.fileIcon i:before {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 13px;
+  height: 13px;
+  border-bottom-left-radius: 5px;
+  background: #ffffff85;
+  box-shadow: 0 2px 6px #0002;
+}
+.fileIcon b {
+  position: absolute;
+  bottom: -4px;
+  right: -6px;
+  background: var(--meter);
+  color: white;
+  border-radius: 50%;
+  border: 2px solid white;
+  width: 20px;
+  height: 20px;
+  display: grid;
+  place-items: center;
+}
+.fileIcon svg {
+  width: 12px;
+  height: 12px;
+  stroke-width: 3;
+}
+.fileInfo {
+  flex: 1;
+  min-width: 0;
+}
+.fileInfo strong {
+  display: block;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: 15px;
+  text-align: start;
+}
+.fileInfo small,
+.fileBottom {
+  font-size: 12px;
+  color: var(--ink);
+  opacity: 0.8;
+}
+.fileTop button {
+  display: grid;
+  place-items: center;
+  background: var(--soft);
+  width: 32px;
+  height: 32px;
+  flex: none;
+  border-radius: 50%;
+  color: var(--ink);
+}
+.fileTop button:hover {
+  color: var(--accent);
+  transform: scale(1.08);
+}
+.fileTop button svg {
+  width: 16px;
+  height: 16px;
+}
+.trackFile {
+  height: 6px;
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--line);
+  margin: 17px 0 7px;
+}
+.trackFile i {
+  height: 100%;
+  display: block;
+  background: var(--meter);
+  border-radius: inherit;
+  transition: width 0.28s ease-out;
+}
+.fileBottom {
+  justify-content: space-between;
+  font-variant-numeric: tabular-nums;
+}
+.transfer.complete {
+  --meter: #22ac6e;
+}
+.transfer.rejected {
+  --meter: #e54b5e;
+}
+.transfer.paused {
+  --meter: #dd9929;
+}
+.transfer.rejected .fileInfo small {
+  color: #b92943;
+  opacity: 1;
+}
+html[data-theme="dark"] .transfer.rejected .fileInfo small {
+  color: #ffacac;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .transfer.complete .transferFace:after {
+    content: "";
+    pointer-events: none;
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      100deg,
+      transparent 29%,
+      #4afc8455 48%,
+      #e4ffef99 52%,
+      transparent 67%
+    );
+    animation: successWipe 0.68s ease-in-out both;
+  }
+  .transfer.complete .trackFile i {
+    animation: fillDone 0.64s both;
+  }
+  .transfer .fileIcon b {
+    animation: badgeIn 0.36s cubic-bezier(0.2, 0.9, 0.32, 1.6) both;
+  }
+  .transfer.rejected .transferFace {
+    animation: rejectFile 0.32s ease-out;
+  }
+  @keyframes rejectFile {
+    25%,
+    75% {
+      transform: translateX(-4px);
+    }
+    50% {
+      transform: translateX(4px);
+    }
+  }
+  @keyframes badgeIn {
+    from {
+      transform: scale(0.1);
+      opacity: 0;
+    }
+  }
+  @keyframes successWipe {
+    from {
+      transform: translateX(-80%);
+    }
+    to {
+      transform: translateX(80%);
+    }
+  }
+  @keyframes fillDone {
+    from {
+      background: #4279f2;
+    }
+    to {
+      background: var(--meter);
+    }
+  }
+}
+@media (max-width: 480px) {
+  .transferFace {
+    padding: 12px;
+  }
+  .fileTop {
+    gap: 5px;
+  }
+  .chat .transfer {
+    margin: 14px 9px 0;
+  }
+  .fileInfo strong {
+    font-size: 13px;
+  }
+}

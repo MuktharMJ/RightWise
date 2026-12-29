@@ -2,6 +2,8 @@ import "@fontsource-variable/dm-sans";
 import "@fontsource/fredoka/600.css";
 import "@fontsource/fredoka/700.css";
 import "./style.css";
+import { LanguageProvider } from "./language";
+import "./regional.css";
 import Site from "./site";
 import "./theme.css";
 export const metadata = {
@@ -20,7 +22,9 @@ export default function Root({ children }: { children: React.ReactNode }) {
         />
       </head>
       <body>
-        <Site />
+        <LanguageProvider>
+          <Site />
+        </LanguageProvider>
         {children}
       </body>
     </html>

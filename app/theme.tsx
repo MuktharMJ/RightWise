@@ -1,4 +1,5 @@
 "use client";
+import { useLanguage } from "./language";
 import { Moon, Sun } from "lucide-react";
 import { useEffect, useState } from "react";
 
@@ -20,6 +21,7 @@ function frames(width: number, radius: number) {
 }
 
 export default function ThemeToggle() {
+  const { tr, lang } = useLanguage();
   const [dark, setDark] = useState(false);
   useEffect(
     () => setDark(document.documentElement.dataset.theme === "dark"),
@@ -71,7 +73,7 @@ export default function ThemeToggle() {
       root.style.removeProperty("--vt-y");
     }
   }
-  const label = dark ? "Switch to light mode" : "Switch to dark mode";
+  const label = dark ? tr("Switch to light mode") : tr("Switch to dark mode");
   return (
     <button
       className="theme-toggle"

@@ -126,16 +126,18 @@ export const fresh = (topic: Topic): Case => ({
   closed: false,
   date: "",
 });
-export function letter(c: Case) {
+export function letter(c: Case, tr = (s: string) => s) {
   return [
-    "Subject: " + c.issue,
-    "Dear Sir or Madam,",
+    tr("Subject:") + " " + tr(c.issue),
+    tr("Dear Sir or Madam,"),
     c.facts.trim(),
     c.reply.trim(),
-    "Requested outcome: " + c.goal.trim() + ".",
-    c.proof.length ? "Available records: " + c.proof.join(", ") + "." : "",
-    "Please confirm receipt and let me know the next steps.",
-    "Thank you.",
+    tr("Requested outcome:") + " " + tr(c.goal.trim()) + ".",
+    c.proof.length
+      ? tr("Available records:") + " " + c.proof.map(tr).join(", ") + "."
+      : "",
+    tr("Please confirm receipt and let me know the next steps."),
+    tr("Thank you."),
   ]
     .filter(Boolean)
     .join("\n\n");

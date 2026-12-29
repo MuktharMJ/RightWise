@@ -1,4 +1,6 @@
 "use client";
+import { useLanguage } from "./language";
+import { LanguageMenu } from "./language";
 import ThemeToggle from "./theme";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
@@ -47,6 +49,7 @@ const nav = [
   ["/emergency", "Emergency", LifeBuoy],
 ] as const;
 function Logo() {
+  const { tr, lang } = useLanguage();
   return (
     <Link href="/" className="logo">
       <i>
@@ -63,6 +66,7 @@ function TopicGrid({
   list?: Topic[];
   guide?: boolean;
 }) {
+  const { tr, lang } = useLanguage();
   return (
     <div className={"grid " + (guide ? "large" : "")}>
       {list.map((t) => (
@@ -74,8 +78,8 @@ function TopicGrid({
         >
           <ArrowUpRight size={18} />
           <img src={"/" + t.key + ".webp"} alt="" />
-          <strong>{t.title}</strong>
-          {guide && <small>{t.hint}</small>}
+          <strong>{tr(t.title)}</strong>
+          {guide && <small>{tr(t.hint)}</small>}
         </Link>
       ))}
     </div>
@@ -90,15 +94,17 @@ function Intro({
   title: string;
   desc?: string;
 }) {
+  const { tr, lang } = useLanguage();
   return (
     <div className="intro">
-      <b>{label}</b>
-      <h1>{title}</h1>
-      {desc && <p>{desc}</p>}
+      <b>{tr(label)}</b>
+      <h1>{tr(title)}</h1>
+      {desc && <p>{tr(desc)}</p>}
     </div>
   );
 }
 function Home() {
+  const { tr, lang } = useLanguage();
   return (
     <>
       <section className="hero">
@@ -109,23 +115,23 @@ function Home() {
           transition={{ duration: 0.48 }}
         >
           <div className="tag">
-            <span className="flag" /> Made for India
+            <span className="flag" /> {tr("Made for India")}{" "}
           </div>
           <h1>
-            Know your rights.
-            <br />
-            Find your <em>next step.</em>
+            {tr("Know your rights.")} <br />
+            {tr("Find your")} <em>{tr("next step.")}</em>
           </h1>
           <p>
-            Explore everyday legal rights, get step-by-step guidance and prepare
-            a response with confidence.
+            {tr(
+              "Explore everyday legal rights, get step-by-step guidance and prepare a response with confidence.",
+            )}{" "}
           </p>
           <div className="buttons">
             <Link className="btn" href="/help">
-              Get guidance <ArrowRight />
+              {tr("Get guidance")} <ArrowRight />
             </Link>
             <Link className="btn light" href="/ask">
-              <MessageCircle /> Ask RightWise
+              <MessageCircle /> {tr("Ask RightWise")}{" "}
             </Link>
           </div>
         </motion.div>
@@ -133,9 +139,9 @@ function Home() {
       </section>
       <section className="browse">
         <div className="line">
-          <h2>Explore by topic</h2>
+          <h2>{tr("Explore by topic")}</h2>
           <Link className="more" href="/explore">
-            View all guides <ArrowRight />
+            {tr("View all guides")} <ArrowRight />
           </Link>
         </div>
         <TopicGrid />
@@ -144,20 +150,21 @@ function Home() {
       <section className="wide">
         <img src="/paper.webp" alt="" />
         <div>
-          <h2>Already have a case?</h2>
-          <p>Pick up a draft or review your saved checklist.</p>
+          <h2>{tr("Already have a case?")}</h2>
+          <p>{tr("Pick up a draft or review your saved checklist.")}</p>
         </div>
         <Link className="btn light" href="/cases">
-          My cases <ArrowRight />
+          {tr("My cases")} <ArrowRight />
         </Link>
       </section>
     </>
   );
 }
 function Library({ help }: { help: boolean }) {
+  const { tr, lang } = useLanguage();
   const [q, Q] = useState("");
   const list = topics.filter((t) =>
-    [t.title, t.hint, ...t.issues]
+    [t.title, t.hint, ...t.issues, ...[t.title, t.hint, ...t.issues].map(tr)]
       .join(" ")
       .toLowerCase()
       .includes(q.trim().toLowerCase()),
@@ -165,32 +172,32 @@ function Library({ help }: { help: boolean }) {
   return (
     <>
       <Intro
-        label={help ? "Guided help" : "Rights library"}
-        title={help ? "What’s happening?" : "Explore your rights"}
+        label={help ? tr("Guided help") : tr("Rights library")}
+        title={help ? tr("What’s happening?") : tr("Explore your rights")}
         desc={
           help
-            ? "Pick the closest situation to prepare a checklist and draft."
-            : "Search for a topic or choose a guide to get started."
+            ? tr("Pick the closest situation to prepare a checklist and draft.")
+            : tr("Search for a topic or choose a guide to get started.")
         }
       />
       <div className="search">
         <Search />
         <input
-          aria-label="Search guides"
-          placeholder="Try “refund”, “rent” or “traffic”"
+          aria-label={tr("Search guides")}
+          placeholder={tr("Try “refund”, “rent” or “traffic”")}
           value={q}
           onChange={(e) => Q(e.target.value)}
         />
         {q && (
-          <button onClick={() => Q("")} aria-label="Clear search">
+          <button onClick={() => Q("")} aria-label={tr("Clear search")}>
             <X />
           </button>
         )}
       </div>
       {!list.length ? (
         <div className="empty">
-          No matching topics.{" "}
-          <button onClick={() => Q("")}>Show all guides</button>
+          {tr("No matching topics.")}{" "}
+          <button onClick={() => Q("")}>{tr("Show all guides")}</button>
         </div>
       ) : help ? (
         <div className="rows">
@@ -202,8 +209,8 @@ function Library({ help }: { help: boolean }) {
                 style={{ background: t.color }}
               />
               <div>
-                <h3>{t.title}</h3>
-                <p>{t.hint}</p>
+                <h3>{tr(t.title)}</h3>
+                <p>{tr(t.hint)}</p>
               </div>
               <ChevronRight />
             </Link>
@@ -216,58 +223,62 @@ function Library({ help }: { help: boolean }) {
   );
 }
 function External({ t }: { t: Topic }) {
+  const { tr, lang } = useLanguage();
   return (
     <a href={t.url} target="_blank" rel="noreferrer" className="more">
-      {t.name} <ArrowUpRight />
+      {tr(t.name)} <ArrowUpRight />
     </a>
   );
 }
 function Guide({ t }: { t: Topic }) {
+  const { tr, lang } = useLanguage();
   return (
     <div className="narrow">
       <Link className="more" href="/explore">
         <ArrowLeft />
-        All topics
+        {tr("All topics")}{" "}
       </Link>
       <section className="topicHead" style={{ background: t.color }}>
         <img src={"/" + t.key + ".webp"} alt="" />
         <div>
-          <h1>{t.title}</h1>
-          <p>{t.hint}</p>
+          <h1>{tr(t.title)}</h1>
+          <p>{tr(t.hint)}</p>
         </div>
       </section>
       <div className="panel">
-        <h2>What do you need help with?</h2>
+        <h2>{tr("What do you need help with?")}</h2>
         {t.issues.map((v, i) => (
           <Link key={v} href={"/help/" + t.key + "/" + i} className="choice">
             <div>
-              {v}
-              <p className="tip">{tips[t.key][i]}</p>
+              {tr(v)}
+              <p className="tip">{tr(tips[t.key][i])}</p>
             </div>
             <ChevronRight />
           </Link>
         ))}
       </div>
       <div className="panel">
-        <h2>What to gather</h2>
+        <h2>{tr("What to gather")}</h2>
         <Link className="more" href={"/ask/" + t.key}>
-          Ask RightWise about this topic →
+          {tr("Ask RightWise about this topic →")}{" "}
         </Link>
         <p>
-          Keep a dated copy of what happened. These records may help you explain
-          your situation.
+          {tr(
+            "Keep a dated copy of what happened. These records may help you explain your situation.",
+          )}{" "}
         </p>
         {t.proof.map((v) => (
           <div key={v} className="record">
             <Check />
-            {v}
+            {tr(v)}
           </div>
         ))}
         <hr />
-        <h3>Check the official source</h3>
+        <h3>{tr("Check the official source")}</h3>
         <p>
-          Procedures can vary. Confirm the relevant rules and deadlines before
-          sending your response.
+          {tr(
+            "Procedures can vary. Confirm the relevant rules and deadlines before sending your response.",
+          )}{" "}
         </p>
         <External t={t} />
       </div>
@@ -275,12 +286,15 @@ function Guide({ t }: { t: Topic }) {
   );
 }
 function Resources() {
+  const { tr, lang } = useLanguage();
   return (
     <>
       <Intro
-        label="Official directory"
-        title="Find the right contact"
-        desc="Open an official website to check a procedure or ask for help."
+        label={tr("Official directory")}
+        title={tr("Find the right contact")}
+        desc={tr(
+          "Open an official website to check a procedure or ask for help.",
+        )}
       />
       <div className="rows">
         {topics.map((t) => (
@@ -297,8 +311,8 @@ function Resources() {
               alt=""
             />
             <div>
-              <small>{t.title}</small>
-              <h3>{t.name}</h3>
+              <small>{tr(t.title)}</small>
+              <h3>{tr(t.name)}</h3>
             </div>
             <ArrowUpRight />
           </a>
@@ -307,8 +321,8 @@ function Resources() {
       <div className="wide">
         <Scale />
         <div>
-          <h3>Read the legislation</h3>
-          <p>Look up Indian acts and rules on India Code.</p>
+          <h3>{tr("Read the legislation")}</h3>
+          <p>{tr("Look up Indian acts and rules on India Code.")}</p>
         </div>
         <a
           href="https://indiacode.gov.in/"
@@ -316,13 +330,14 @@ function Resources() {
           target="_blank"
           rel="noreferrer"
         >
-          India Code <ArrowUpRight />
+          {tr("India Code")} <ArrowUpRight />
         </a>
       </div>
     </>
   );
 }
 function Auth({ signup, done }: { signup: boolean; done: (u: User) => void }) {
+  const { tr, lang } = useLanguage();
   const [show, S] = useState(false),
     [error, E] = useState(""),
     [busy, B] = useState(false);
@@ -347,7 +362,7 @@ function Auth({ signup, done }: { signup: boolean; done: (u: User) => void }) {
       if (r.ok) done(d);
       else E(d.error);
     } catch {
-      E("Could not reach the server. Try again.");
+      E(tr("Could not reach the server. Try again."));
     } finally {
       B(false);
     }
@@ -358,30 +373,30 @@ function Auth({ signup, done }: { signup: boolean; done: (u: User) => void }) {
         <div className="orbit">
           <ParticleField />
         </div>
-        <h2>Know your rights.</h2>
-        <p>Take the next step with confidence.</p>
+        <h2>{tr("Know your rights.")}</h2>
+        <p>{tr("Take the next step with confidence.")}</p>
       </div>
       <form key={signup ? "signup" : "login"} onSubmit={submit}>
-        <h1>{signup ? "Create an account" : "Welcome back!"}</h1>
+        <h1>{signup ? tr("Create an account") : tr("Welcome back!")}</h1>
         <p>
           {signup
-            ? "Keep your drafts organised on this browser."
-            : "Log in to your RightWise workspace."}
+            ? tr("Keep your drafts organised on this browser.")
+            : tr("Log in to your RightWise workspace.")}
         </p>
         {signup && (
           <label>
-            Your name
+            {tr("Your name")}{" "}
             <input
               name="name"
               required
               maxLength={60}
               autoComplete="name"
-              placeholder="Full name"
+              placeholder={tr("Full name")}
             />
           </label>
         )}
         <label>
-          Email address
+          {tr("Email address")}{" "}
           <input
             name="email"
             type="email"
@@ -391,13 +406,13 @@ function Auth({ signup, done }: { signup: boolean; done: (u: User) => void }) {
           />
         </label>
         <label>
-          Password
+          {tr("Password")}{" "}
           <div className="password">
             <input
               name="password"
               type={show ? "text" : "password"}
               autoComplete={signup ? "new-password" : "current-password"}
-              placeholder="At least 8 characters"
+              placeholder={tr("At least 8 characters")}
               required
               minLength={8}
               maxLength={128}
@@ -405,25 +420,29 @@ function Auth({ signup, done }: { signup: boolean; done: (u: User) => void }) {
             <button
               type="button"
               onClick={() => S(!show)}
-              aria-label={show ? "Hide password" : "Show password"}
+              aria-label={show ? tr("Hide password") : tr("Show password")}
             >
               {show ? <EyeOff /> : <Eye />}
             </button>
           </div>
         </label>
-        {error && <p role="alert">{error}</p>}
+        {error && <p role="alert">{tr(error)}</p>}
         <button className="btn" disabled={busy}>
-          {busy ? "Please wait…" : signup ? "Create account" : "Log in"}{" "}
+          {busy
+            ? tr("Please wait…")
+            : signup
+              ? tr("Create account")
+              : tr("Log in")}{" "}
           <ArrowRight />
         </button>
         <p>
-          {signup ? "Already registered?" : "New to RightWise?"}{" "}
+          {signup ? tr("Already registered?") : tr("New to RightWise?")}{" "}
           <Link className="more" href={signup ? "/login" : "/signup"}>
-            {signup ? "Log in" : "Sign up"}
+            {signup ? tr("Log in") : tr("Sign up")}
           </Link>
         </p>
         <Link href="/help" className="more">
-          Continue as guest <ChevronRight />
+          {tr("Continue as guest")} <ChevronRight />
         </Link>
       </form>
     </section>
@@ -438,6 +457,7 @@ function Wizard({
   start: Case;
   save: (c: Case) => void;
 }) {
+  const { tr, lang } = useLanguage();
   const [c, C] = useState(start),
     [step, S] = useState(start.id ? 2 : 0),
     [changed, D] = useState(false);
@@ -451,10 +471,12 @@ function Wizard({
       if (
         !c.draft ||
         confirm(
-          "Rebuild the draft from your updated details? Cancel to keep the existing wording.",
+          tr(
+            "Rebuild the draft from your updated details? Cancel to keep the existing wording.",
+          ),
         )
       )
-        C({ ...c, draft: letter(c) });
+        C({ ...c, draft: letter(c, tr) });
       D(false);
     }
     S(step + 1);
@@ -464,18 +486,20 @@ function Wizard({
     <div className="narrow">
       <Link className="more" href="/help">
         <ArrowLeft />
-        Choose another topic
+        {tr("Choose another topic")}{" "}
       </Link>
       <div className="line">
-        <h1>{t.title}</h1>
+        <h1>{tr(t.title)}</h1>
         <img width="80" src={"/" + t.key + ".webp"} alt="" />
       </div>
       <div className="steps">
-        {["Your situation", "Checklist", "Your draft"].map((v, i) => (
-          <span key={v} className={i <= step ? "on" : ""}>
-            {i + 1}. {v}
-          </span>
-        ))}
+        {[tr("Your situation"), tr("Checklist"), tr("Your draft")].map(
+          (v, i) => (
+            <span key={v} className={i <= step ? "on" : ""}>
+              {i + 1}. {tr(v)}
+            </span>
+          ),
+        )}
       </div>
       <motion.form
         key={step}
@@ -486,63 +510,70 @@ function Wizard({
       >
         {step === 0 ? (
           <>
-            <h2>Tell us what happened</h2>
+            <h2>{tr("Tell us what happened")}</h2>
             <div className="chips">
-              <Link href={"/ask/" + t.key}>Ask RightWise</Link>
-              <Link href="/documents">Review a document</Link>
-              <Link href="/emergency">Urgent help</Link>
+              <Link href={"/ask/" + t.key}>{tr("Ask RightWise")}</Link>
+              <Link href="/documents">{tr("Review a document")}</Link>
+              <Link href="/emergency">{tr("Urgent help")}</Link>
             </div>
             <p>
-              Use general details. Leave out IDs, payment credentials and other
-              sensitive information.
+              {tr(
+                "Use general details. Leave out IDs, payment credentials and other sensitive information.",
+              )}{" "}
             </p>
             <label>
-              Choose an issue
+              {tr("Choose an issue")}{" "}
               <select
                 value={c.issue}
                 onChange={(e) => change({ issue: e.target.value })}
               >
                 {t.issues.map((v) => (
-                  <option key={v}>{v}</option>
+                  <option value={v} key={v}>
+                    {tr(v)}
+                  </option>
                 ))}
               </select>
             </label>
             <label>
-              {t.questions[0]}
+              {tr(t.questions[0])}
               <textarea
                 required
                 value={c.facts}
                 onChange={(e) => change({ facts: e.target.value })}
                 placeholder={
                   t.key === "shop"
-                    ? "I paid ₹1,499 for an order that never arrived…"
-                    : "Describe the events in your own words…"
+                    ? tr("I paid ₹1,499 for an order that never arrived…")
+                    : tr("Describe the events in your own words…")
                 }
               />
             </label>
             <label>
-              {t.questions[1]}
+              {tr(t.questions[1])}
               <textarea
                 value={c.reply}
                 onChange={(e) => change({ reply: e.target.value })}
-                placeholder="Add any follow-up details (optional)"
+                placeholder={tr("Add any follow-up details (optional)")}
               />
             </label>
             <label>
-              What outcome do you want?
+              {tr("What outcome do you want?")}{" "}
               <input
                 required
-                value={c.goal}
+                value={c.goal === t.goal ? tr(c.goal) : c.goal}
                 onChange={(e) => change({ goal: e.target.value })}
               />
             </label>
           </>
         ) : step === 1 ? (
           <>
-            <h2>What records do you have?</h2>
-            <p className="callout">{tips[t.key][t.issues.indexOf(c.issue)]}</p>
+            <h2>{tr("What records do you have?")}</h2>
+            <p className="callout">
+              {tr(tips[t.key][t.issues.indexOf(c.issue)])}
+            </p>
             <p>
-              Tick what you have for “{c.issue}”. Keep original files with you.
+              {tr("Tick what you have for “")}
+              {tr(c.issue)}
+              {tr("”. Keep original files with you.")}{" "}
             </p>
             {t.proof.map((v) => (
               <label className="choice" key={v}>
@@ -557,33 +588,37 @@ function Wizard({
                     })
                   }
                 />
-                {v}
+                {tr(v)}
               </label>
             ))}
             <p>
-              {c.proof.length} of {t.proof.length} records ready.{" "}
+              {c.proof.length} {tr("of")} {t.proof.length}{" "}
+              {tr("records ready.")}{" "}
               {c.proof.length !== t.proof.length
-                ? "You can continue without the missing items."
-                : "Review your draft next."}
+                ? tr("You can continue without the missing items.")
+                : tr("Review your draft next.")}
             </p>
             <External t={t} />
           </>
         ) : (
           <>
-            <h2>Review your draft</h2>
+            <h2>{tr("Review your draft")}</h2>
             {c.id && (
               <div className="chips">
-                <Link href={"/timeline/" + c.id}>Timeline & reminders</Link>
-                <Link href={"/vault/" + c.id}>Add evidence</Link>
+                <Link href={"/timeline/" + c.id}>
+                  {tr("Timeline & reminders")}
+                </Link>
+                <Link href={"/vault/" + c.id}>{tr("Add evidence")}</Link>
               </div>
             )}
             <p>
-              This editable template uses your answers. Check the facts before
-              sharing. Nothing is sent automatically.
+              {tr(
+                "This editable template uses your answers. Check the facts before sharing. Nothing is sent automatically.",
+              )}{" "}
             </p>
             <textarea
               className="draft"
-              aria-label="Your draft"
+              aria-label={tr("Your draft")}
               value={c.draft}
               onChange={(e) => C({ ...c, draft: e.target.value })}
             />
@@ -596,7 +631,7 @@ function Wizard({
                 onClick={() => save(c)}
               >
                 <Save />
-                Save case
+                {tr("Save case")}{" "}
               </button>
               <button
                 className="btn outline"
@@ -605,7 +640,7 @@ function Wizard({
                 onClick={() => window.print()}
               >
                 <Download />
-                Print / Save PDF
+                {tr("Print / Save PDF")}{" "}
               </button>
             </div>
           </>
@@ -613,7 +648,7 @@ function Wizard({
         <div className="buttons">
           {step > 0 && (
             <button type="button" className="more" onClick={() => S(step - 1)}>
-              <ArrowLeft /> Back
+              <ArrowLeft /> {tr("Back")}{" "}
             </button>
           )}
           {step < 2 && (
@@ -621,13 +656,14 @@ function Wizard({
               className="btn"
               disabled={!c.facts.trim() || !c.goal.trim()}
             >
-              {step ? "Create draft" : "Continue"} <ArrowRight />
+              {step ? tr("Create draft") : tr("Continue")} <ArrowRight />
             </button>
           )}
         </div>
       </motion.form>
       <small className="caption">
-        <LockKeyhole /> Saved cases stay on this browser. Use a private device.
+        <LockKeyhole />{" "}
+        {tr("Saved cases stay on this browser. Use a private device.")}{" "}
       </small>
       <div className="print">{c.draft}</div>
     </div>
@@ -635,6 +671,7 @@ function Wizard({
 }
 
 export default function Site() {
+  const { tr, lang } = useLanguage();
   const path = usePathname(),
     router = useRouter(),
     [, section, key, opt] = path.split("/");
@@ -647,7 +684,7 @@ export default function Site() {
     fetch("/api/account")
       .then((r) => r.json())
       .then((u) => U(u))
-      .catch(() => N("Account service unavailable. Using guest mode."))
+      .catch(() => N(tr("Account service unavailable. Using guest mode.")))
       .finally(() => R(true));
   }, []);
   const bucket = "rightwise:v1:" + (user?.id || "guest");
@@ -659,7 +696,7 @@ export default function Site() {
       A(JSON.parse(localStorage.getItem(bucket) || "[]"));
     } catch {
       A([]);
-      N("Browser storage unavailable.");
+      N(tr("Browser storage unavailable."));
     }
   }, [bucket]);
   function update(next: Case[]) {
@@ -668,7 +705,7 @@ export default function Site() {
       A(next);
       return true;
     } catch {
-      N("Unable to save. Please enable local storage.");
+      N(tr("Unable to save. Please enable local storage."));
       return false;
     }
   }
@@ -698,10 +735,10 @@ export default function Site() {
         <UserRound />
         <h1>{user?.name}</h1>
         <p>{user?.email}</p>
-        <p>Your cases are stored in this browser only.</p>
+        <p>{tr("Your cases are stored in this browser only.")}</p>
         <div className="buttons">
           <Link href="/cases" className="btn">
-            My cases
+            {tr("My cases")}{" "}
           </Link>
           <button
             className="btn outline"
@@ -716,12 +753,12 @@ export default function Site() {
                 U(null);
                 router.push("/");
               } catch {
-                N("Could not log out. Please retry.");
+                N(tr("Could not log out. Please retry."));
               }
             }}
           >
             <LogOut />
-            Log out
+            {tr("Log out")}{" "}
           </button>
         </div>
       </div>
@@ -729,9 +766,9 @@ export default function Site() {
   );
   const missing = (
     <div className="empty">
-      <h2>Page unavailable</h2>
+      <h2>{tr("Page unavailable")}</h2>
       <Link className="more" href="/">
-        Return home
+        {tr("Return home")}{" "}
       </Link>
     </div>
   );
@@ -753,7 +790,7 @@ export default function Site() {
     ) : section === "help" && !key ? (
       <Library help />
     ) : !ready && !["emergency", "offline", "tools"].includes(section) ? (
-      <div className="empty">Opening workspace…</div>
+      <div className="empty">{tr("Opening workspace…")}</div>
     ) : routes.includes(section) ? (
       <Workspace
         key={bucket + path}
@@ -778,30 +815,34 @@ export default function Site() {
     ) : section === "cases" && !key ? (
       <>
         <Intro
-          label={user ? user.name + "’s workspace" : "Guest workspace"}
-          title="My cases"
-          desc="Drafts are stored in this browser only. Delete them when you’re finished."
+          label={user ? user.name + tr("’s workspace") : tr("Guest workspace")}
+          title={tr("My cases")}
+          desc={tr(
+            "Drafts are stored in this browser only. Delete them when you’re finished.",
+          )}
         />
         {cases.length ? (
           <>
             <div className="line">
-              <h2>{cases.length} saved</h2>
+              <h2>
+                {cases.length} {tr("Saved")}
+              </h2>
               <Link className="btn" href="/help">
                 <Plus />
-                New case
+                {tr("New case")}{" "}
               </Link>
             </div>
             {cases.map((c) => (
               <div className="row case" key={c.id}>
                 <Link className="more track" href={"/timeline/" + c.id}>
-                  Timeline
+                  {tr("Timeline")}{" "}
                 </Link>
                 <Link href={"/cases/" + c.id}>
-                  <h3>{c.issue}</h3>
+                  <h3>{tr(c.issue)}</h3>
                   <p>
-                    {c.closed ? "Resolved" : "Open"} · {c.date} ·{" "}
-                    {c.proof.length} records checked{" "}
-                    {c.due && " · Follow up " + c.due}
+                    {c.closed ? tr("Resolved") : tr("Open")} · {c.date} ·{" "}
+                    {c.proof.length} {tr("records checked")}{" "}
+                    {c.due && tr("· Follow up") + c.due}
                   </p>
                 </Link>
                 <button
@@ -815,12 +856,14 @@ export default function Site() {
                   }
                 >
                   <CheckCircle2 />
-                  {c.closed ? "Reopen" : "Resolve"}
+                  {c.closed ? tr("Reopen") : tr("Resolve")}
                 </button>
                 <button
-                  aria-label="Delete case"
+                  aria-label={tr("Delete case")}
                   onClick={() => {
-                    if (confirm("Delete this saved case from this browser?"))
+                    if (
+                      confirm(tr("Delete this saved case from this browser?"))
+                    )
                       update(cases.filter((a) => a.id !== c.id));
                   }}
                 >
@@ -832,11 +875,11 @@ export default function Site() {
         ) : (
           <div className="empty">
             <img width="125" src="/paper.webp" alt="" />
-            <h2>No saved cases yet</h2>
-            <p>Start a guided case to build your first draft.</p>
+            <h2>{tr("No saved cases yet")}</h2>
+            <p>{tr("Start a guided case to build your first draft.")}</p>
             <Link href="/help" className="btn">
               <Plus />
-              Start a case
+              {tr("Start a case")}{" "}
             </Link>
           </div>
         )}
@@ -864,34 +907,35 @@ export default function Site() {
               onClick={() => O(false)}
             >
               <Icon />
-              {name}
+              {tr(name)}
             </Link>
           ))}
           <Link className="mobile" href={user ? "/account" : "/login"}>
-            {user ? "Account" : "Log in"}
+            {user ? tr("Account") : tr("Log in")}
           </Link>
         </nav>
         <div className="actions">
+          <LanguageMenu />
           <ThemeToggle />
           <Link className="quickSOS" href="/emergency">
-            SOS
+            {tr("SOS")}{" "}
           </Link>
           <Link className="login" href={user ? "/account" : "/login"}>
             {user ? (
               <>
                 <UserRound />
-                Account
+                {tr("Account")}{" "}
               </>
             ) : (
-              "Log in"
+              tr("Log in")
             )}
           </Link>
           <Link className="btn" href={user ? "/help" : "/signup"}>
-            {user ? "New case" : "Get started"} <ArrowUpRight />
+            {user ? tr("New case") : tr("Get started")} <ArrowUpRight />
           </Link>
           <button
             aria-expanded={open}
-            aria-label="Menu"
+            aria-label={tr("Menu")}
             className="mobile"
             onClick={() => O(!open)}
           >
@@ -901,7 +945,7 @@ export default function Site() {
       </header>
       {notice && (
         <button role="alert" onClick={() => N("")}>
-          {notice} ×
+          {tr(notice)} ×
         </button>
       )}
       <motion.main
