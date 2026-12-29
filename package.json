@@ -1,0 +1,28 @@
+{
+  "name": "rightwise",
+  "private": true,
+  "version": "0.1.0",
+  "scripts": {
+    "dev": "next dev --webpack",
+    "build": "next build --webpack",
+    "start": "next start",
+    "test": "node --experimental-strip-types --test tests/topics.mjs"
+  },
+  "dependencies": {
+    "@fontsource-variable/dm-sans": "^6.0.1",
+    "@fontsource/fredoka": "^6.0.0",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/three": "^0.188.0",
+    "framer-motion": "^15.0.3",
+    "lucide-react": "^1.96.0",
+    "next": "^16.5.3",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "three": "^0.188.0",
+    "typescript": "^5.9.3"
+  },
+  "devDependencies": {
+    "prettier": "^3.10.3"
+  }
+}

@@ -9,7 +9,15 @@ Sai Rishit Sunku and MJ Mukthar
 
 ## Project status
 
-This repository contains the proposal and research for the 4–8 January 2027 build window. The application, deployment and user testing are planned.
+This branch contains a pre-event UI prototype, separate from the proposed January build. It includes a responsive landing page, animated Three.js mascot, Framer Motion transitions, account screens, six searchable topics, guided drafts, a case list and an official resource directory.
+
+## Local preview
+
+Use Node 22.17 or newer with built-in SQLite support. Install dependencies with `npm ci`, run `npm run dev`, then visit http://localhost:3000. For a production build run `npm run build` followed by `npm start`. Run the workflow tests with `npm test`.
+
+Try **Get guidance → Consumer rights**. Enter sample facts, select available records, generate a draft and choose **Print / Save PDF**. Select **Save as PDF** in your browser. Save the case to reopen it from My cases.
+
+Use fictional data. The draft builder uses templates, not a live AI provider. Accounts use a local SQLite file in `.data/` and require writable persistent disk. Guest and account drafts live in browser storage. They do not sync between devices or provide secure isolation on a shared computer. Do not use real case data. Public deployment requires a hosting and privacy review, authentication hardening and legal content review.
 
 ## The problem
 
