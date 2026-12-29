@@ -34,7 +34,8 @@ import {
 } from "lucide-react";
 import { Workspace, Tools, Explore, routes } from "./tools";
 import "./tools.css";
-import { ParticleShield, Footer } from "./brand";
+import { ParticleField } from "./field";
+import { Footer } from "./brand";
 import Hero from "./hero";
 import { topics, tips, letter, fresh, type Topic, type Case } from "./topics";
 type User = { id: number; name: string; email: string };
@@ -325,6 +326,10 @@ function Auth({ signup, done }: { signup: boolean; done: (u: User) => void }) {
   const [show, S] = useState(false),
     [error, E] = useState(""),
     [busy, B] = useState(false);
+  useEffect(() => {
+    S(false);
+    E("");
+  }, [signup]);
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     B(true);
@@ -351,12 +356,12 @@ function Auth({ signup, done }: { signup: boolean; done: (u: User) => void }) {
     <section className="auth">
       <div className="artpanel">
         <div className="orbit">
-          <ParticleShield />
+          <ParticleField />
         </div>
         <h2>Know your rights.</h2>
         <p>Take the next step with confidence.</p>
       </div>
-      <form onSubmit={submit}>
+      <form key={signup ? "signup" : "login"} onSubmit={submit}>
         <h1>{signup ? "Create an account" : "Welcome back!"}</h1>
         <p>
           {signup
@@ -900,14 +905,14 @@ export default function Site() {
         </button>
       )}
       <motion.main
-        key={path}
+        key={section === "login" || section === "signup" ? "auth" : path}
         initial={{ opacity: 0.4, y: 9 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.32 }}
       >
         {page}
       </motion.main>
-      <Footer />
+      {path === "/" && <Footer />}
     </MotionConfig>
   );
 }

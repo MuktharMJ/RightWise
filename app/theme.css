@@ -249,3 +249,68 @@ html.vt-halftone::view-transition-new(root) {
   mask-repeat: no-repeat, repeat, no-repeat;
   mask-composite: add, intersect, add;
 }
+html:not([data-theme="dark"]) .auth {
+  background: white;
+  color: var(--ink);
+  border: 1px solid var(--line);
+}
+html:not([data-theme="dark"]) .auth .artpanel {
+  background: radial-gradient(ellipse at 50% 42%, #ddfff6, #a5ebd7);
+}
+html:not([data-theme="dark"]) .auth canvas {
+  filter: invert(1) hue-rotate(180deg);
+}
+html:not([data-theme="dark"]) .auth :is(p, label) {
+  color: #355b51;
+}
+html:not([data-theme="dark"]) .auth input {
+  color: var(--ink);
+  background: #f5fcfa;
+  border-color: #bedad2;
+}
+html:not([data-theme="dark"]) .auth input::placeholder {
+  color: #5c776f;
+}
+html:not([data-theme="dark"]) .auth :is(.more, .password button) {
+  color: #006653;
+}
+html:not([data-theme="dark"]) .auth form > a.more {
+  background: #e3f7ef;
+}
+html:not([data-theme="dark"]) .auth button.btn {
+  color: white;
+  background: #006e61;
+}
+html:not([data-theme="dark"]) .auth button.btn:hover {
+  background: #00473e;
+}
+html:not([data-theme="dark"]) .auth [role="alert"] {
+  color: #ad274b !important;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .auth form {
+    animation: auth-in 0.42s ease-out;
+  }
+  @keyframes auth-in {
+    from {
+      opacity: 0;
+      transform: translateY(14px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+}
+@media (max-width: 760px) {
+  body .auth .artpanel {
+    border-radius: 28px;
+    background: radial-gradient(ellipse at center, #0e4339, #061f1d);
+  }
+  .auth .orbit {
+    max-width: 210px;
+  }
+  body .auth form {
+    padding-top: 18px;
+  }
+}
