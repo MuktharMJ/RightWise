@@ -30,16 +30,6 @@ header.landingHead {
   color: var(--deep);
   max-width: none;
 }
-.landingHead .logo {
-  font:
-    850 30px/1 "DM Sans Variable",
-    sans-serif;
-  letter-spacing: -1.9px;
-}
-.landingHead .logo i {
-  background: #0c584e;
-  border-radius: 12px;
-}
 .landingHead .actions {
   gap: 12px;
 }
@@ -745,11 +735,7 @@ html:not([lang="en"]) .printCard span {
   .landingHead .actions > .theme-toggle {
     display: grid;
   }
-  .landingHead .logo i {
-    width: 30px;
-    height: 30px;
-    margin-right: 6px;
-  }
+
   .landingHead .actions > .quickSOS {
     display: none;
   }

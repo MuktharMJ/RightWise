@@ -10,7 +10,6 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState, FormEvent } from "react";
 import { motion, MotionConfig } from "framer-motion";
 import {
-  ShieldCheck,
   ArrowRight,
   ArrowLeft,
   ArrowUpRight,
@@ -54,13 +53,16 @@ const nav = [
   ["/emergency", "Emergency", LifeBuoy],
 ] as const;
 function Logo({ dashboard = false }: { dashboard?: boolean } = {}) {
-  const { tr, lang } = useLanguage();
   return (
     <Link href={dashboard ? "/dashboard" : "/"} className="logo">
-      <i>
-        <ShieldCheck size={26} strokeWidth={2.6} />
-      </i>
-      RightWise<span>.</span>
+      <img
+        className="brandMark"
+        src="/rightwise.svg"
+        alt=""
+        width="44"
+        height="30"
+      />
+      RightWise
     </Link>
   );
 }

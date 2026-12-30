@@ -7,6 +7,9 @@ import "./regional.css";
 import Site from "./site";
 import "./theme.css";
 export const metadata = {
+  icons: {
+    icon: { url: "/rightwise.svg", type: "image/svg+xml", sizes: "any" },
+  },
   title: "RightWise — Your guide to rights in India",
   description:
     "Explore everyday rights, find official help and prepare a response.",

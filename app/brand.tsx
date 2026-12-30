@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { motion, useReducedMotion } from "framer-motion";
 import { useState } from "react";
-import { ArrowUp, ArrowRight, ShieldCheck } from "lucide-react";
+import { ArrowUp, ArrowRight } from "lucide-react";
 const links = [
   [
     "Discover",
@@ -122,7 +122,14 @@ export function Footer() {
           </button>
         </div>
         <div className="footbase">
-          <ShieldCheck /> {tr("RightWise · India")}{" "}
+          <img
+            className="brandMark"
+            src="/rightwise.svg"
+            alt=""
+            width="32"
+            height="22"
+          />{" "}
+          {tr("RightWise · India")}{" "}
           <small>
             {tr(
               "General information only. Consult a qualified lawyer for advice on your situation.",
