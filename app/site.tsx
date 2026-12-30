@@ -2,6 +2,7 @@
 import { useLanguage } from "./language";
 import { LanguageMenu } from "./language";
 import { plans, references } from "./protocols";
+import { ProfileMenu, ProfilePage, usePreferences, Reminders } from "./profile";
 import ThemeToggle from "./theme";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
@@ -40,6 +41,8 @@ import "./tools.css";
 import { ParticleField } from "./field";
 import { Footer } from "./brand";
 import Hero from "./hero";
+import { Attachments } from "./attachments";
+import { saveAttachments } from "./vault";
 import { topics, tips, letter, fresh, type Topic, type Case } from "./topics";
 type User = { id: number; name: string; email: string };
 const nav = [
@@ -396,11 +399,13 @@ function Auth({ signup, done }: { signup: boolean; done: (u: User) => void }) {
   );
 }
 function Wizard({
+  bucket,
   t,
   start,
   save,
 }: {
   t: Topic;
+  bucket: string;
   start: Case;
   save: (c: Case) => void;
 }) {
@@ -408,6 +413,35 @@ function Wizard({
   const [c, C] = useState(start),
     [step, S] = useState(start.id ? 2 : 0),
     [changed, D] = useState(false);
+  const [files, setFiles] = useState<File[]>([]),
+    [working, setWorking] = useState(false),
+    [failure, setFailure] = useState("");
+  async function finish(form: HTMLFormElement) {
+    if (working || !c.draft.trim()) return;
+    if (!files.length) return save(c);
+    setWorking(true);
+    setFailure("");
+    const id = c.id || crypto.randomUUID();
+    try {
+      await saveAttachments(
+        bucket,
+        id,
+        String(new FormData(form).get("pass")),
+        files,
+      );
+      setFiles([]);
+      C({ ...c, id });
+      save({ ...c, id });
+    } catch (err) {
+      setFailure(
+        err instanceof DOMException && err.name === "QuotaExceededError"
+          ? "File not saved. Check browser storage space."
+          : "Cannot open this vault. Check your passphrase and browser storage.",
+      );
+    } finally {
+      setWorking(false);
+    }
+  }
   const issueIndex = t.issues.indexOf(c.issue),
     plan = plans[c.issue];
   const criminal = t.key === "car" && issueIndex >= 3;
@@ -423,6 +457,11 @@ function Wizard({
   };
   const next = (e: FormEvent) => {
     e.preventDefault();
+    if (working) return;
+    if (step === 2) {
+      void finish(e.currentTarget as HTMLFormElement);
+      return;
+    }
     if (step === 1 && (!c.draft || changed)) {
       if (
         !c.draft ||
@@ -464,6 +503,18 @@ function Wizard({
         className="panel"
         onSubmit={next}
       >
+        {step === 2 && (
+          <Attachments
+            append={(s) =>
+              change({ facts: [c.facts, s].filter(Boolean).join("\n") })
+            }
+            allowImport={false}
+            files={files}
+            setFiles={setFiles}
+            busy={working}
+            lock={setWorking}
+          />
+        )}
         {step === 0 ? (
           <>
             <h2>{tr("Tell us what happened")}</h2>
@@ -589,12 +640,32 @@ function Wizard({
               onChange={(e) => C({ ...c, draft: e.target.value })}
             />
             <External t={t} index={issueIndex} />
+            {files.length > 0 && (
+              <>
+                <p>
+                  {tr(
+                    "Files and names are encrypted on this browser. Clearing site data removes them. Keep original copies and a separate passphrase. There is no recovery.",
+                  )}
+                </p>
+                <label>
+                  {tr("Vault passphrase")}
+                  <input
+                    required
+                    type="password"
+                    autoComplete="off"
+                    minLength={12}
+                    name="pass"
+                    placeholder={tr("12 or more characters")}
+                  />
+                </label>
+              </>
+            )}
+            {failure && <p role="alert">{tr(failure)}</p>}
             <div className="buttons">
               <button
                 className="btn"
-                type="button"
-                disabled={!c.draft.trim()}
-                onClick={() => save(c)}
+                type="submit"
+                disabled={working || !c.draft.trim()}
               >
                 <Save />
                 {tr("Save case")}{" "}
@@ -611,16 +682,33 @@ function Wizard({
             </div>
           </>
         )}
+        {step !== 2 && (
+          <Attachments
+            append={(s) =>
+              change({ facts: [c.facts, s].filter(Boolean).join("\n") })
+            }
+            allowImport
+            files={files}
+            setFiles={setFiles}
+            busy={working}
+            lock={setWorking}
+          />
+        )}
         <div className="buttons">
           {step > 0 && (
-            <button type="button" className="more" onClick={() => S(step - 1)}>
+            <button
+              type="button"
+              className="more"
+              disabled={working}
+              onClick={() => S(step - 1)}
+            >
               <ArrowLeft /> {tr("Back")}{" "}
             </button>
           )}
           {step < 2 && (
             <button
               className="btn"
-              disabled={!c.facts.trim() || !c.goal.trim()}
+              disabled={working || !c.facts.trim() || !c.goal.trim()}
             >
               {step ? tr("Create draft") : tr("Continue")} <ArrowRight />
             </button>
@@ -696,40 +784,56 @@ export default function Site() {
   if (initial && t && opt)
     initial.issue = t.issues[Number(opt)] || initial.issue;
   if (initial && initial.issue !== t.issues[0]) initial.goal = "";
+  async function logout() {
+    try {
+      const res = await fetch("/api/account", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "logout" }),
+      });
+      if (!res.ok) throw Error();
+      U(null);
+      A([]);
+      router.replace("/");
+    } catch {
+      N(tr("Could not log out. Please retry."));
+    }
+  }
+  useEffect(() => {
+    const names: Record<string, string> = {
+      login: "Log in",
+      signup: "Get started",
+      ask: "Ask RightWise",
+      documents: "Document reader",
+      cases: "My cases",
+      explore: "Explore rights",
+      help: "Draft a response",
+      vault: "Evidence vault",
+      timeline: "Case timeline",
+      tools: "Tools",
+      emergency: "Emergency",
+      resources: "Legal resources",
+      offline: "Pocket guides",
+    };
+    const title =
+      section === "explore" && t
+        ? t.issues[Number(opt)] || t.title
+        : names[section];
+    if (title) document.title = tr(title) + " | RightWise";
+    else if (!section) document.title = "RightWise — " + tr("Explore rights");
+  }, [path, tr, section]);
+  const [prefs, changePrefs] = usePreferences(bucket);
   const profile = (
-    <div className="narrow">
-      <div className="panel">
-        <UserRound />
-        <h1>{user?.name}</h1>
-        <p>{user?.email}</p>
-        <p>{tr("Your cases are stored in this browser only.")}</p>
-        <div className="buttons">
-          <Link href="/cases" className="btn">
-            {tr("My cases")}{" "}
-          </Link>
-          <button
-            className="btn outline"
-            onClick={async () => {
-              try {
-                const res = await fetch("/api/account", {
-                  method: "POST",
-                  headers: { "Content-Type": "application/json" },
-                  body: '{"action":"logout"}',
-                });
-                if (!res.ok) throw Error();
-                U(null);
-                router.push("/");
-              } catch {
-                N(tr("Could not log out. Please retry."));
-              }
-            }}
-          >
-            <LogOut />
-            {tr("Log out")}{" "}
-          </button>
-        </div>
-      </div>
-    </div>
+    <ProfilePage
+      prefs={prefs}
+      change={changePrefs}
+      cases={cases}
+      key={bucket + path}
+      settings={section === "settings"}
+      user={user}
+      logout={logout}
+      update={U}
+    />
   );
   const missing = (
     <div className="empty">
@@ -760,6 +864,8 @@ export default function Site() {
       <Library help />
     ) : !ready && !["emergency", "offline", "tools"].includes(section) ? (
       <div className="empty">{tr("Opening workspace…")}</div>
+    ) : ["profile", "settings"].includes(section) ? (
+      profile
     ) : routes.includes(section) ? (
       <Workspace
         key={bucket + path}
@@ -856,6 +962,8 @@ export default function Site() {
       </>
     ) : t && initial && ["cases", "help"].includes(section) ? (
       <Wizard
+        bucket={bucket}
+        key={bucket + path}
         t={t}
         start={section === "cases" && item ? item : initial}
         save={save}
@@ -864,7 +972,7 @@ export default function Site() {
       missing
     );
   return (
-    <MotionConfig reducedMotion="user">
+    <MotionConfig reducedMotion={prefs.reduce ? "always" : "user"}>
       <header>
         <Logo />
         <nav className={open ? "open" : ""}>
@@ -890,19 +998,21 @@ export default function Site() {
           <Link className="quickSOS" href="/emergency">
             {tr("SOS")}{" "}
           </Link>
-          <Link className="login" href={user ? "/account" : "/login"}>
-            {user ? (
-              <>
-                <UserRound />
-                {tr("Account")}{" "}
-              </>
-            ) : (
-              tr("Log in")
-            )}
-          </Link>
+          {!user && (
+            <Link className="login" href="/login">
+              {tr("Log in")}
+            </Link>
+          )}
           <Link className="btn" href={user ? "/help" : "/signup"}>
             {user ? tr("New case") : tr("Get started")} <ArrowUpRight />
           </Link>
+          <ProfileMenu
+            prefs={prefs}
+            key={path}
+            user={user}
+            logout={logout}
+            closeNav={() => O(false)}
+          />
           <button
             aria-expanded={open}
             aria-label={tr("Menu")}
@@ -913,6 +1023,7 @@ export default function Site() {
           </button>
         </div>
       </header>
+      {ready && <Reminders cases={cases} prefs={prefs} />}
       {notice && (
         <button role="alert" onClick={() => N("")}>
           {tr(notice)} ×

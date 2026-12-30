@@ -899,3 +899,131 @@ body .auth label {
     display: none !important;
   }
 }
+
+.draftFiles {
+  margin: 22px 0;
+  border-block: 1px solid var(--line);
+  padding: 18px 0;
+  overflow-wrap: anywhere;
+}
+.draftFiles label.drop {
+  display: flex;
+  margin: 12px 0 6px;
+}
+.attachmentRow,
+.reviewGroup h3 {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+.attachmentRow {
+  padding: 12px 0;
+  border-top: 1px solid var(--line);
+  margin-top: 10px;
+}
+.attachmentRow b {
+  flex: 1;
+  min-width: 0;
+}
+.attachmentRow button {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: #54917f19;
+}
+.highlights {
+  overflow-wrap: anywhere;
+}
+.highlights small {
+  display: block;
+  font-size: 13px;
+  line-height: 1.5;
+}
+.highlights .more {
+  margin-block: 10px;
+}
+.reviewGroup {
+  border-top: 1px solid var(--line);
+  margin: 18px 0;
+}
+.reviewGroup h3 small {
+  margin-inline-start: auto;
+  padding: 2px 9px;
+  border-radius: 20px;
+  background: #50837422;
+}
+.highlights ul {
+  padding-inline-start: 20px;
+  margin: 10px 0;
+}
+.highlights li {
+  padding: 5px 0;
+  line-height: 1.6;
+  font-size: 16px;
+}
+.highlights li::marker {
+  color: #27967a;
+}
+.highlights mark {
+  font-weight: 700;
+  border-radius: 4px;
+  color: #543d06;
+  background: #ffea9e;
+  padding: 0 2px;
+}
+.group1 mark {
+  background: #a8ebd3;
+  color: #0d483c;
+}
+.group2 mark {
+  background: #cce6ff;
+  color: #183f60;
+}
+.highlights summary {
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 600;
+}
+.highlights details {
+  margin-top: 5px;
+  font-size: 14px;
+}
+@media print {
+  .draftFiles {
+    display: none;
+  }
+}
+
+.attachmentRow .importAction {
+  display: block;
+  font-weight: 600;
+  font-size: 14px;
+  width: auto;
+  height: auto;
+  background: transparent;
+  color: var(--accent);
+  text-decoration: underline;
+}
+.importBox {
+  background: var(--soft);
+  padding: 14px;
+  border-radius: 15px;
+  margin-bottom: 10px;
+}
+.importBox div {
+  max-height: 240px;
+  overflow: auto;
+}
+.importBox div button {
+  display: flex;
+  text-align: start;
+  gap: 8px;
+  width: 100%;
+  border-top: 1px solid var(--line);
+  padding: 10px 0;
+}
+.importBox div button:hover {
+  color: var(--accent);
+}

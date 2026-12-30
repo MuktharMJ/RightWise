@@ -1,6 +1,9 @@
 "use client";
+import { Highlights } from "./highlights";
+import { sentences } from "./review";
 import { plans, references } from "./protocols";
-import { useUpload, type Progress } from "./upload";
+import { extract } from "./extract";
+import { useUpload } from "./upload";
 import { useLanguage } from "./language";
 import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
@@ -120,37 +123,6 @@ export function Tools({ home = false }: { home?: boolean }) {
       </div>
     </section>
   );
-}
-async function extract(file: File, step: Progress) {
-  if (!/\.(txt|pdf)$/i.test(file.name)) throw Error("Use a PDF or TXT file.");
-  if (file.size > 10000000) throw Error("Choose a document under 10 MB.");
-  if (file.name.toLowerCase().endsWith(".txt")) {
-    const content = (await file.text()).slice(0, 60000);
-    await step(65);
-    return content;
-  }
-  const pdf = await import("pdfjs-dist");
-  pdf.GlobalWorkerOptions.workerSrc = "/pdf.worker.min.mjs";
-  const task = pdf.getDocument({
-    data: await file.arrayBuffer(),
-    isEvalSupported: false,
-  } as any);
-  const doc = await task.promise;
-  let result = "";
-  try {
-    for (let n = 1; n <= Math.min(20, doc.numPages); n++) {
-      await step(Math.floor(30 + (60 * (n - 1)) / Math.min(20, doc.numPages)));
-      const page = await doc.getPage(n);
-      const content = await page.getTextContent();
-      result +=
-        content.items.map((a) => ("str" in a ? a.str : "")).join(" ") + "\n";
-    }
-  } finally {
-    await task.destroy();
-  }
-  if (!result.trim())
-    throw Error("This file has no selectable text. Paste the wording instead.");
-  return result.slice(0, 60000);
 }
 function Pocket() {
   const { tr, lang } = useLanguage();
@@ -734,31 +706,17 @@ function Documents() {
     if (!text.trim()) return;
     B(true);
     E("");
-    const lines = text
-      .split(/(?<=[.!?])\s+|\n/)
-      .map((x) => x.trim())
-      .filter(Boolean);
+    const lines = sentences(text);
     R(lines);
     if (model)
       try {
-        S(await simplify(model, text, undefined, lang));
+        S(lang + "|" + (await simplify(model, text, undefined, lang)));
       } catch {
         E(tr("AI unavailable. Showing extracted lines."));
       }
     B(false);
   }
   const topic = report.length ? match(text, undefined, tr)?.t : undefined;
-  const groups: [string, RegExp][] = [
-    [
-      tr("Dates and deadlines"),
-      /\d{1,4}[.\/-]\d|deadline|within|before|by \d|\b(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\b/i,
-    ],
-    [tr("Amounts and fees"), /₹|rs\.?\s?\d|INR|fee|charge/i],
-    [
-      tr("Requested actions"),
-      /must|require|respond|submit|shall|provide|appear|attend|reply|please|pay\b/i,
-    ],
-  ];
   return (
     <div className="split">
       <section className="panel">
@@ -835,29 +793,15 @@ function Documents() {
         ) : (
           <>
             <h2>{tr("Review highlights")}</h2>
-            {summary ? (
-              <>
-                <h3>{tr("On-device AI summary")}</h3>
-                <p>{summary}</p>
-              </>
-            ) : (
-              <p>
-                {tr(
-                  "Keyword matches from the original. These may miss details.",
-                )}
-              </p>
-            )}
-            {groups.map(([title, re]) => (
-              <div key={title}>
-                <h3>{tr(title)}</h3>
-                <p>
-                  {report
-                    .filter((l) => re.test(l))
-                    .slice(0, 5)
-                    .join(" ") || tr("No clear match. Check the original.")}
-                </p>
-              </div>
-            ))}
+            <Highlights
+              key={lang}
+              lines={report}
+              summary={
+                summary.startsWith(lang + "|")
+                  ? summary.slice(lang.length + 1)
+                  : ""
+              }
+            />
             <Link
               className="more"
               href={topic ? "/help/" + topic.key : "/help"}

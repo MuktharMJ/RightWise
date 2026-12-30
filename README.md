@@ -58,3 +58,15 @@ Speech uses the browser SpeechRecognition API with the selected locale after con
 ## File handling
 
 Ask RightWise and Document Reader accept one PDF with selectable text or one UTF-8 TXT file at a time. The vault also accepts JPG, PNG and WebP. The maximum size per file is 10 MB (10,000,000 bytes). The progress bar represents local processing stages, including file checks, reading and, in the vault, encryption and storage. Pause and cancel apply at the next processing checkpoint, before committing the result. The retry control opens the file picker again. Rejection leaves the previous content in place. File validation checks common format errors and does not scan for malware. The vault stores PDF originals without text extraction.
+
+## Profile, settings and drafts
+
+Open the avatar for profile, settings, appearance, saved guides and logout. Account name, email and password changes use the local SQLite service. Email and password changes require the current password and end other sessions. Email ownership verification and third-party login are outside this prototype. Photos, time zone, in-app reminders and reading preferences stay in this browser. Case export creates an unencrypted JSON file. Keep that download private.
+
+Drafts accept up to five PDF, TXT, JPEG, PNG or WebP attachments per save. Use in draft copies a selected passage from a text file or searchable PDF into the editable facts field. This copied text becomes part of the unencrypted case. Attached originals are saved separately in the local encrypted vault and excluded from printed drafts. Keep your original files.
+
+## Optional excerpt translation
+
+Review and highlighting run in the browser. Selecting Translate highlights sends visible English excerpts to the RightWise server. It runs scripts/translate.py locally on that server without calling a hosted translation provider. Check the original wording before relying on a translation.
+
+For this optional feature install sentencepiece, ctranslate2 and indic-nlp-library into a Python environment. Set RIGHTWISE_PYTHON to its executable and RIGHTWISE_MODEL to the directory containing the CTranslate2 conversion of IndicTrans2 en-indic-dist-200M, its vocabularies and model.SRC and model.TGT. Set RIGHTWISE_LIBS only if those dependencies are installed in a separate directory. Use absolute paths in .env.local and restart Next.js. Model files stay outside Git. Without this configuration the reader still shows original excerpts and localized headings.

@@ -20,20 +20,24 @@ function frames(width: number, radius: number) {
   });
 }
 
-export default function ThemeToggle() {
+export default function ThemeToggle({ row = false }: { row?: boolean } = {}) {
   const { tr, lang } = useLanguage();
   const [dark, setDark] = useState(false);
-  useEffect(
-    () => setDark(document.documentElement.dataset.theme === "dark"),
-    [],
-  );
+  useEffect(() => {
+    function sync() {
+      setDark(document.documentElement.dataset.theme === "dark");
+    }
+    sync();
+    window.addEventListener("rw-theme", sync);
+    return () => window.removeEventListener("rw-theme", sync);
+  }, []);
   async function toggle(btn: HTMLButtonElement) {
     const root = document.documentElement;
     if (root.classList.contains("vt-halftone")) return;
     const next = root.dataset.theme === "dark" ? "light" : "dark";
     function apply() {
       root.dataset.theme = next;
-      setDark(next === "dark");
+      window.dispatchEvent(new Event("rw-theme"));
       try {
         localStorage.setItem("theme", next);
       } catch {
@@ -41,6 +45,7 @@ export default function ThemeToggle() {
       }
     }
     if (
+      root.dataset.reduce === "true" ||
       !document.startViewTransition ||
       !CSS.registerProperty ||
       matchMedia("(prefers-reduced-motion: reduce)").matches
@@ -73,6 +78,20 @@ export default function ThemeToggle() {
       root.style.removeProperty("--vt-y");
     }
   }
+  if (row)
+    return (
+      <button
+        className="accountRow"
+        role="switch"
+        aria-checked={dark}
+        type="button"
+        onClick={(e) => toggle(e.currentTarget)}
+      >
+        <Moon />
+        {tr("Dark mode")}
+        <i className="accountSwitch" />
+      </button>
+    );
   const label = dark ? tr("Switch to light mode") : tr("Switch to dark mode");
   return (
     <button

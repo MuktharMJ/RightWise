@@ -133,3 +133,73 @@ test("each situation, stage and role has distinct instructions and localised con
     });
   assert.equal(seen.size, 342);
 });
+
+import { sentences, patterns, excerpts } from "../app/review.ts";
+test("review separates bullets and preserves money and dates", () => {
+  const lines = sentences(
+    "Deadline: 16 January 2027 • Submit a copy. Fee: Rs. 1,499.50. Version 3.5 may change. Submit a copy.",
+  );
+  const [dates, money, actions] = patterns((x) => x);
+  assert.deepEqual(excerpts(lines, dates), ["Deadline: 16 January 2027"]);
+  assert.deepEqual(excerpts(lines, money), ["Fee: Rs. 1,499.50"]);
+  assert.deepEqual(excerpts(lines, actions), ["Submit a copy"]);
+  assert.ok(
+    excerpts(["text ".repeat(85) + "deadline " + "word ".repeat(90)], dates)[0]
+      .length <= 212,
+  );
+});
+test("review uses selected language and native digits", () => {
+  const [dates, money, actions] = patterns((x) =>
+    x === "Submit" ? "സമർപ്പിക്കുക" : x,
+  );
+  assert.ok(dates.test("१२/०५/२०२७"));
+  assert.ok(money.test("₹५००"));
+  assert.ok(actions.test("രേഖ സമർപ്പിക്കുക"));
+});
+
+import { preservesNumbers } from "../app/review.ts";
+test("translated excerpts cannot silently replace amounts", () => {
+  assert.equal(preservesNumbers("Pay ₹1,499", "₹1,499 का भुगतान करें"), true);
+  assert.equal(preservesNumbers("Pay ₹1,499", "₹149 का भुगतान करें"), false);
+});
+
+test("all language catalogs include settings, draft uploads and review controls", () => {
+  for (const code of "as bn brx doi gu hi kn ks kok mai ml mni mr ne or pa sa sat sd ta te ur".split(
+    " ",
+  )) {
+    const data = JSON.parse(
+      readFileSync(
+        new URL("../public/languages/" + code + ".json", import.meta.url),
+        "utf8",
+      ),
+    );
+    for (const key of [
+      "Account",
+      "Settings",
+      "My profile",
+      "Profile menu",
+      "Change password",
+      "Change photo",
+      "My cases",
+      "Notifications",
+      "Schedules",
+      "Security",
+      "Appearance and language",
+      "Saved guides",
+      "Email",
+      "Document reader",
+      "Draft a response",
+      "Log out",
+      "Translate highlights",
+      "Attachments",
+      "Attach files or photos",
+      "Use in draft",
+      "Remove attachment",
+      "Dark mode",
+      "Pocket guides",
+      "Review highlights",
+      "Original wording",
+    ])
+      assert.ok(data[key], code + " " + key);
+  }
+});

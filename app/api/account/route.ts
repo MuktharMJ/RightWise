@@ -34,10 +34,82 @@ export async function POST(req: NextRequest) {
       req.headers.get("host")
   )
     return fail("Invalid request.");
-  const { action, name, email, password } =
+  const { action, name, email, password, newPassword } =
     (await req.json().catch(() => ({}))) || {};
   const d = connect();
   d.prepare("DELETE FROM sessions WHERE expires<=?").run(Date.now());
+  if (action === "rename") {
+    if (typeof name !== "string" || !name.trim() || name.length > 60)
+      return fail("Enter your name.");
+    const changed = d
+      .prepare(
+        "UPDATE users SET name=? WHERE id=(SELECT uid FROM sessions WHERE token=? AND expires>?)",
+      )
+      .run(name.trim(), key(req), Date.now());
+    return changed.changes
+      ? NextResponse.json({ name: name.trim() })
+      : fail("Invalid request.");
+  }
+
+  if (["password", "email", "sessions"].includes(action)) {
+    const token = key(req);
+    const user = d
+      .prepare(
+        "SELECT id,salt,hash FROM users JOIN sessions ON users.id=sessions.uid WHERE token=?",
+      )
+      .get(token) as { id: number; salt: string; hash: Uint8Array } | undefined;
+    if (!user) return fail("Sign in to manage your account.");
+    if (action !== "sessions") {
+      if (
+        typeof password !== "string" ||
+        password.length > 128 ||
+        !timingSafeEqual(
+          (await promisify(scrypt)(password, user.salt, 64)) as Buffer,
+          user.hash,
+        )
+      )
+        return fail("Check your current password.");
+      const salt = randomBytes(16).toString("hex");
+      if (
+        action === "password" &&
+        (typeof newPassword !== "string" ||
+          newPassword.length < 8 ||
+          newPassword.length > 128)
+      )
+        return fail("Password must be at least 8 characters.");
+      const hash =
+        action === "password"
+          ? ((await promisify(scrypt)(newPassword, salt, 64)) as Buffer)
+          : null;
+      if (!d.prepare("SELECT uid FROM sessions WHERE token=?").get(token))
+        return fail("Sign in to manage your account.");
+      if (hash)
+        d.prepare("UPDATE users SET salt=?,hash=? WHERE id=?").run(
+          salt,
+          hash,
+          user.id,
+        );
+      else {
+        if (
+          typeof email !== "string" ||
+          email.length > 254 ||
+          !/^\S+@\S+\.\S+$/.test(email)
+        )
+          return fail("Invalid email");
+        if (
+          !d
+            .prepare("UPDATE OR IGNORE users SET email=? WHERE id=?")
+            .run(email.toLowerCase(), user.id).changes
+        )
+          return fail("This email already has an account. Please log in.");
+      }
+    }
+    d.prepare("DELETE FROM sessions WHERE uid=? AND token<>?").run(
+      user.id,
+      token,
+    );
+    return NextResponse.json({ ok: true });
+  }
   if (action === "logout") {
     d.prepare("DELETE FROM sessions WHERE token=?").run(key(req));
     const res = NextResponse.json(null);

@@ -9,7 +9,7 @@ const limit = 10_000_000;
 const invalid =
   "Unable to open this document. Try an unlocked text PDF or paste text.";
 const noText = "This file has no selectable text. Paste the wording instead.";
-class Rejection extends Error {}
+export class Rejection extends Error {}
 export type Progress = (progress: number) => Promise<void>;
 async function validate(f: File, vault: boolean) {
   const ext = f.name.split(".").pop()?.toLowerCase();
@@ -141,18 +141,18 @@ export function useUpload(vault = false) {
       await commit();
       update({ percent: 100 });
     } catch (e) {
-      if (!token.cancel)
-        update({
-          paused: false,
-          error:
-            e instanceof Rejection
-              ? e.message
-              : e instanceof Error && e.message === noText
-                ? noText
-                : vault
-                  ? "File not saved. Check browser storage space."
-                  : invalid,
-        });
+      if (!token.cancel) {
+        const message =
+          e instanceof Rejection
+            ? e.message
+            : e instanceof Error && e.message === noText
+              ? noText
+              : vault
+                ? "File not saved. Check browser storage space."
+                : invalid;
+        update({ paused: false, error: message });
+        return message;
+      }
     } finally {
       job.current = null;
     }

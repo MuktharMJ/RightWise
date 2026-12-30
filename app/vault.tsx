@@ -66,28 +66,7 @@ export function Vault({
     B(true);
     M("");
     try {
-      const old: VaultData = await get(db);
-      const salt = old?.salt || crypto.getRandomValues(new Uint8Array(16));
-      const material = await crypto.subtle.importKey(
-        "raw",
-        encode(password),
-        "PBKDF2",
-        false,
-        ["deriveKey"],
-      );
-      const key = await crypto.subtle.deriveKey(
-        { name: "PBKDF2", hash: "SHA-256", salt, iterations: 600000 },
-        material,
-        { name: "AES-GCM", length: 256 },
-        false,
-        ["encrypt", "decrypt"],
-      );
-      const v: VaultData = old || {
-        salt,
-        check: await encrypt(key, encode("RightWise")),
-        items: [],
-      };
-      await decrypt(key, v.check);
+      const { v, key, old } = await openVault(db, password);
       const meta = await Promise.all(
         v.items.map(async (item) =>
           JSON.parse(new TextDecoder().decode(await decrypt(key, item.info))),
@@ -308,4 +287,57 @@ export function Vault({
       </section>
     </div>
   );
+}
+
+async function openVault(db: string, password: string) {
+  const old: VaultData = await get(db);
+  const salt = old?.salt || crypto.getRandomValues(new Uint8Array(16));
+  const material = await crypto.subtle.importKey(
+    "raw",
+    encode(password),
+    "PBKDF2",
+    false,
+    ["deriveKey"],
+  );
+  const key = await crypto.subtle.deriveKey(
+    { name: "PBKDF2", hash: "SHA-256", salt, iterations: 600000 },
+    material,
+    { name: "AES-GCM", length: 256 },
+    false,
+    ["encrypt", "decrypt"],
+  );
+  const v: VaultData = old || {
+    salt,
+    check: await encrypt(key, encode("RightWise")),
+    items: [],
+  };
+  await decrypt(key, v.check);
+
+  return { v, key, old };
+}
+export async function saveAttachments(
+  bucket: string,
+  caseId: string,
+  password: string,
+  files: File[],
+) {
+  const db = "files:" + bucket;
+  const { v, key } = await openVault(db, password);
+  const items = await Promise.all(
+    files.map(async (f) => ({
+      file: await encrypt(key, await f.arrayBuffer()),
+      info: await encrypt(
+        key,
+        encode(
+          JSON.stringify({
+            caseId,
+            name: f.name,
+            size: f.size,
+            date: new Date().toLocaleDateString("en-IN"),
+          }),
+        ),
+      ),
+    })),
+  );
+  await set(db, { ...v, items: [...items, ...v.items] });
 }
