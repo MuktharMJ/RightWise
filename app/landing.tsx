@@ -1,9 +1,10 @@
 "use client";
-import { useState, useRef, type ReactNode } from "react";
+import { useEffect, useState, useRef, type ReactNode } from "react";
 import Link from "next/link";
 import {
   motion,
   useScroll,
+  useMotionValueEvent,
   useTransform,
   useReducedMotion,
   type MotionValue,
@@ -14,16 +15,14 @@ import {
   ArrowLeft,
   ArrowUpRight,
   Check,
-  FileText,
-  Paperclip,
-  ShieldCheck,
-  MessageCircle,
+  Play,
+  Pause,
   Scale,
 } from "lucide-react";
 import { topics, type Topic } from "./topics";
 import { protocol, roles } from "./protocols";
 import { useLanguage } from "./language";
-import Hero from "./hero";
+
 import "./landing.css";
 
 const cards = [
@@ -55,7 +54,7 @@ function Snapshot({
     >
       <Link href={"/explore/" + topic.key} className="printCard">
         <div className="imageWell">
-          <img src={"/" + topic.key + ".webp"} alt="" />
+          <Film name={topic.key} paused={still} />
         </div>
         <span>{tr(topic.title)}</span>
       </Link>
@@ -74,7 +73,16 @@ function Reveal({ children, still }: { children: ReactNode; still: boolean }) {
     </motion.div>
   );
 }
-function Example({ still }: { still: boolean }) {
+function Example({
+  still,
+  paused,
+  toggle,
+}: {
+  still: boolean;
+  paused: boolean;
+  toggle: () => void;
+}) {
+  const [demo, setDemo] = useState(false);
   const { tr } = useLanguage();
   const [role, select] = useState(1),
     [checked, tick] = useState<string[]>([]);
@@ -88,90 +96,140 @@ function Example({ still }: { still: boolean }) {
   return (
     <section className="story" ref={ref} id="how">
       <div className="storyIntro">
-        <b className="overline">{tr("How it works")}</b>
-        <h2>{tr("A refund is overdue. What now?")}</h2>
-        <Link href="/explore/shop/0" className="limeButton">
-          {tr("Open guide")}
-          <ArrowRight />
-        </Link>
-        <div className="readingTrack">
-          <motion.div style={{ scaleX: still ? 1 : scrollYProgress }} />
-        </div>
-      </div>
-      <div className="scenes">
         <Reveal still={still}>
-          <article>
-            <small>01 / 03</small>
-            <h3>{tr("Start with your situation.")}</h3>
-            <div className="miniGuide">
-              <img src="/shop.webp" alt="" />
-              <div>
-                <small>{tr(topic.title)}</small>
-                <strong>{tr(guide.issue)}</strong>
-              </div>
-            </div>
-            <p>{tr("Choose your role and see which steps apply to you.")}</p>
-            <div className="demoRoles">
-              {[1, 2, 3].map((r) => (
-                <button
-                  key={r}
-                  aria-pressed={role === r}
-                  onClick={() => select(r)}
-                >
-                  {tr(roles[r])}
-                </button>
-              ))}
-            </div>
-          </article>
+          <b className="overline">{tr("How it works")}</b>
+          <h2>{tr("A refund is overdue. What now?")}</h2>
+          <p>{tr("Choose your role and see which steps apply to you.")}</p>
+          <button
+            className="limeButton"
+            aria-expanded={demo}
+            onClick={() => setDemo(!demo)}
+          >
+            {tr(demo ? "Close" : "Try a sample")} <ArrowRight />
+          </button>
+          <Link href="/explore/shop/0" className="guideLink">
+            {tr("Open guide")}
+            <ArrowRight />
+          </Link>
         </Reveal>
+        <a href="#features" className="nextSketch">
+          {tr("All tools")}
+          <svg
+            width="70"
+            height="64"
+            viewBox="0 0 70 64"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+          >
+            <path d="M57 2Q64 46 10 47l14 -14M10 47l16 9" />
+          </svg>
+        </a>
+        {demo && (
+          <div className="readingTrack">
+            <motion.div style={{ scaleX: still ? 1 : scrollYProgress }} />
+          </div>
+        )}
+      </div>
+      {!demo ? (
         <Reveal still={still}>
-          <article>
-            <small>02 / 03</small>
-            <h3>{tr("See what changes for you.")}</h3>
-            <b>{tr(roles[role])}</b>
+          <div className="studyVideo">
+            <Film name="shop" paused={paused} />
+            <Playback paused={paused} toggle={toggle} />
             <motion.div
-              key={role}
-              initial={{ opacity: 0.5 }}
-              animate={{ opacity: 1 }}
+              className="overlapPrint"
+              initial={
+                still ? false : { opacity: 0, scale: 0.4, x: -54, rotate: -28 }
+              }
+              whileInView={{ opacity: 1, scale: 1, x: 0, rotate: 0 }}
+              viewport={{ once: true, amount: 0.25 }}
+              transition={{ type: "spring", stiffness: 130, damping: 16 }}
             >
-              {guide.current.map((s) => (
-                <p key={s} className="demoStep">
-                  <Check />
-                  {tr(s)}
-                </p>
-              ))}
+              <Link href="/explore/shop/0" className="printCard">
+                <Film name="cases" paused={paused} />
+                <span>{tr(topic.title)}</span>
+              </Link>
             </motion.div>
-          </article>
+          </div>
         </Reveal>
-        <Reveal still={still}>
-          <article>
-            <small>03 / 03</small>
-            <h3>{tr("Take the next step.")}</h3>
-            <p>
-              {tr("Turn your notes and records into a response you can edit.")}
-            </p>
-            {guide.proof.map((s) => (
-              <label key={s}>
-                <input
-                  type="checkbox"
-                  checked={checked.includes(s)}
-                  onChange={() =>
-                    tick(
-                      checked.includes(s)
-                        ? checked.filter((x) => x !== s)
-                        : [...checked, s],
-                    )
-                  }
-                />
-                {tr(s)}
-              </label>
-            ))}
-            <Link className="inkLink" href="/help/shop/0">
-              {tr("Start a draft")} <ArrowUpRight />
-            </Link>
-          </article>
-        </Reveal>
-      </div>
+      ) : (
+        <div className="scenes">
+          <Reveal still={still}>
+            <article>
+              <small>01 / 03</small>
+              <h3>{tr("Start with your situation.")}</h3>
+              <div className="miniGuide">
+                <img src="/shop.webp" alt="" />
+                <div>
+                  <small>{tr(topic.title)}</small>
+                  <strong>{tr(guide.issue)}</strong>
+                </div>
+              </div>
+              <p>{tr("Choose your role and see which steps apply to you.")}</p>
+              <div className="demoRoles">
+                {[1, 2, 3].map((r) => (
+                  <button
+                    key={r}
+                    aria-pressed={role === r}
+                    onClick={() => select(r)}
+                  >
+                    {tr(roles[r])}
+                  </button>
+                ))}
+              </div>
+            </article>
+          </Reveal>
+          <Reveal still={still}>
+            <article>
+              <small>02 / 03</small>
+              <h3>{tr("See what changes for you.")}</h3>
+              <b>{tr(roles[role])}</b>
+              <motion.div
+                key={role}
+                initial={{ opacity: 0.5 }}
+                animate={{ opacity: 1 }}
+              >
+                {guide.current.map((s) => (
+                  <p key={s} className="demoStep">
+                    <Check />
+                    {tr(s)}
+                  </p>
+                ))}
+              </motion.div>
+            </article>
+          </Reveal>
+          <Reveal still={still}>
+            <article>
+              <small>03 / 03</small>
+              <h3>{tr("Take the next step.")}</h3>
+              <p>
+                {tr(
+                  "Turn your notes and records into a response you can edit.",
+                )}
+              </p>
+              {guide.proof.map((s) => (
+                <label key={s}>
+                  <input
+                    type="checkbox"
+                    checked={checked.includes(s)}
+                    onChange={() =>
+                      tick(
+                        checked.includes(s)
+                          ? checked.filter((x) => x !== s)
+                          : [...checked, s],
+                      )
+                    }
+                  />
+                  {tr(s)}
+                </label>
+              ))}
+              <Link className="inkLink" href="/help/shop/0">
+                {tr("Start a draft")} <ArrowUpRight />
+              </Link>
+            </article>
+          </Reveal>
+        </div>
+      )}
     </section>
   );
 }
@@ -220,6 +278,207 @@ function TopicRail({ still }: { still: boolean }) {
     </section>
   );
 }
+function Film({ name, paused }: { name: string; paused: boolean }) {
+  const ref = useRef<HTMLVideoElement>(null);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    if (paused) {
+      el.pause();
+      return;
+    }
+    let visible = false;
+    function sync() {
+      if (visible && !document.hidden) void el.play().catch(() => {});
+      else el.pause();
+    }
+    const observer = new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      sync();
+    });
+    observer.observe(el);
+    document.addEventListener("visibilitychange", sync);
+    return () => {
+      observer.disconnect();
+      document.removeEventListener("visibilitychange", sync);
+      el.pause();
+    };
+  }, [paused]);
+  return (
+    <video
+      ref={ref}
+      muted
+      playsInline
+      loop
+      preload="none"
+      aria-hidden="true"
+      poster={"/reels/" + name + ".webp"}
+      src={"/reels/" + name + ".mp4"}
+    />
+  );
+}
+function Playback({ paused, toggle }: { paused: boolean; toggle: () => void }) {
+  const { tr } = useLanguage();
+  return (
+    <button
+      className="filmButton"
+      onClick={toggle}
+      aria-label={tr(paused ? "Continue" : "Pause")}
+    >
+      {paused ? <Play size={17} /> : <Pause size={17} />}
+    </button>
+  );
+}
+const reels = [
+  ["ask", "Ask RightWise", "book"],
+  ["documents", "Document reader", "paper"],
+  ["cases", "My cases", "bag"],
+  ["vault", "Evidence vault", "shield"],
+  ["explore", "Explore rights", "bank"],
+] as const;
+function Showcase({
+  still,
+  paused,
+  toggle,
+}: {
+  still: boolean;
+  paused: boolean;
+  toggle: () => void;
+}) {
+  const { tr } = useLanguage();
+  const section = useRef<HTMLElement>(null),
+    track = useRef<HTMLDivElement>(null);
+  const [manual, setManual] = useState(false);
+  useEffect(() => {
+    const el = track.current,
+      area = section.current;
+    if (!el || !area || still) return;
+    const panel = el.parentElement;
+    function size() {
+      const fits = panel.scrollHeight <= window.innerHeight + 2;
+      setManual(!fits);
+      area.style.setProperty(
+        "--distance",
+        fits ? Math.max(0, el.scrollWidth - el.clientWidth) + "px" : "0px",
+      );
+    }
+    const observer = new ResizeObserver(size);
+    observer.observe(el);
+    observer.observe(panel);
+    observer.observe(el.firstElementChild);
+    window.addEventListener("resize", size);
+    size();
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("resize", size);
+      area.style.removeProperty("--distance");
+    };
+  }, [still]);
+  const { scrollYProgress } = useScroll({
+    target: section,
+    offset: ["start start", "end end"],
+  });
+  const offset = useRef(0),
+    written = useRef(0);
+  useMotionValueEvent(scrollYProgress, "change", (p) => {
+    const el = track.current;
+    if (!el || manual || still) return;
+    const sign = getComputedStyle(el).direction === "rtl" ? -1 : 1;
+    const max = el.scrollWidth - el.clientWidth;
+    // Keep manual swipes and keyboard navigation in sync with subsequent scrolling.
+    const actual = Math.abs(el.scrollLeft);
+    if (p <= 0 || p >= 1) offset.current = 0;
+    else if (Math.abs(written.current - actual) > 1)
+      offset.current += actual - written.current;
+    const target = Math.min(max, Math.max(0, p * max + offset.current));
+    el.scrollLeft = sign * target;
+    written.current = target;
+  });
+  function move(d: number) {
+    const el = track.current;
+    const step =
+      el.firstElementChild.getBoundingClientRect().width +
+      parseFloat(getComputedStyle(el).columnGap);
+    if (!manual && !still) {
+      const distance = el.scrollWidth - el.clientWidth;
+      const left = Math.min(
+        distance,
+        Math.max(0, Math.abs(el.scrollLeft) + d * step),
+      );
+      offset.current = 0;
+      written.current = Math.abs(el.scrollLeft);
+      window.scrollTo({
+        top:
+          window.scrollY + section.current.getBoundingClientRect().top + left,
+        behavior: "smooth",
+      });
+      return;
+    }
+    el.scrollBy({
+      left: d * step * (getComputedStyle(el).direction === "rtl" ? -1 : 1),
+      behavior: still ? "instant" : "smooth",
+    });
+  }
+  return (
+    <section
+      id="features"
+      ref={section}
+      className={"showcase" + (manual || still ? " unpin" : "")}
+    >
+      <div className="showPanel">
+        <div className="railTop">
+          <span>02 / 03</span>
+          <Reveal still={still}>
+            <h2>{tr("Tools for every step.")}</h2>
+          </Reveal>
+          <div>
+            <button aria-label={tr("Previous")} onClick={() => move(-1)}>
+              <ArrowLeft />
+            </button>
+            <Playback paused={paused} toggle={toggle} />
+            <button aria-label={tr("Next")} onClick={() => move(1)}>
+              <ArrowRight />
+            </button>
+          </div>
+        </div>
+        <div className="filmStrip" ref={track}>
+          {reels.map(([key, title, scene], i) => (
+            <Link key={key} href={"/" + key} className="filmGroup">
+              <div className="featurePhoto">
+                <Film name={scene} paused={paused} />
+              </div>
+              <div className="featureClip">
+                <Film name={key} paused={paused} />
+              </div>
+              <span className="filmTag">
+                <img
+                  src={
+                    "/" +
+                    ["hero", "paper", "bag", "shield", "book"][i] +
+                    ".webp"
+                  }
+                  alt=""
+                />
+                <b>{tr(title)}</b>
+                <ArrowUpRight size={20} />
+              </span>
+            </Link>
+          ))}
+        </div>
+        <div className="shelfLinks">
+          <Link href="/tools">
+            {tr("All tools")}
+            <ArrowUpRight />
+          </Link>
+          <Link href="/resources">
+            {tr("Official sources")}
+            <Scale />
+          </Link>
+        </div>
+      </div>
+    </section>
+  );
+}
 export default function Landing({ reduce }: { reduce: boolean }) {
   const { tr } = useLanguage(),
     ref = useRef<HTMLElement>(null);
@@ -229,10 +488,17 @@ export default function Landing({ reduce }: { reduce: boolean }) {
     target: ref,
     offset: ["start start", "end start"],
   });
+  const [stop, setStop] = useState<boolean | null>(null);
+  const playback = {
+    still,
+    paused: stop ?? still,
+    toggle: () => setStop(!(stop ?? still)),
+  };
   const shrink = useTransform(scrollYProgress, [0, 0.9], [1, 0.88]);
   return (
-    <div className="welcomePage">
+    <div className={still ? "welcomePage" : "welcomePage moving"}>
       <section className="cover" ref={ref}>
+        <Playback paused={playback.paused} toggle={playback.toggle} />
         <div className="coverPaper">
           <svg className="watermark" viewBox="0 0 100 100" aria-hidden="true">
             <path d="M50 0Q52 48 100 50Q52 52 50 100Q48 52 0 50Q48 48 50 0Z" />
@@ -264,7 +530,7 @@ export default function Landing({ reduce }: { reduce: boolean }) {
             index={i}
             topic={topics.find((t) => t.key === key)}
             progress={scrollYProgress}
-            still={still}
+            still={playback.paused}
           />
         ))}
         <a
@@ -275,57 +541,21 @@ export default function Landing({ reduce }: { reduce: boolean }) {
           <ArrowDown />
         </a>
       </section>
-      <Example still={still} />
+      <Example {...playback} />
+      <Showcase {...playback} />
       <div className="paperBand">
         <Reveal still={still}>
           <TopicRail still={still} />
         </Reveal>
       </div>
-      <section id="features" className="featureShelf">
+      <section className="lastCall">
         <Reveal still={still}>
-          <h2>{tr("Tools for every step.")}</h2>
+          <span className="indiaLabel">{tr("Made for India")}</span>
+          <h2>{tr("Know your rights.")}</h2>
+          <Link className="limeButton" href="/signup">
+            {tr("Get started")} <ArrowRight />
+          </Link>
         </Reveal>
-        <div className="featureMosaic">
-          <Link href="/ask" className="askFeature">
-            <MessageCircle />
-            <h3>{tr("Ask RightWise")}</h3>
-            <p>{tr("Get answers with sources")}</p>
-            {still ? (
-              <img className="stillHero" src="/hero.webp" alt="" />
-            ) : (
-              <Hero />
-            )}
-            <ArrowUpRight />
-          </Link>
-          <Link href="/documents">
-            <FileText />
-            <h3>{tr("Document reader")}</h3>
-            <p>{tr("Review dates, amounts and requests in your language.")}</p>
-            <img src="/paper.webp" alt="" />
-            <ArrowUpRight />
-          </Link>
-          <Link href="/vault">
-            <ShieldCheck />
-            <h3>{tr("Evidence vault")}</h3>
-            <p>{tr("Store documents and photos in your local vault.")}</p>
-            <img src="/shield.webp" alt="" />
-            <ArrowUpRight />
-          </Link>
-        </div>
-        <div className="shelfLinks">
-          <Link href="/tools">
-            {tr("All tools")}
-            <ArrowUpRight />
-          </Link>
-          <Link href="/cases">
-            <Paperclip />
-            {tr("My cases")}
-          </Link>
-          <Link href="/resources">
-            <Scale />
-            {tr("Official sources")}
-          </Link>
-        </div>
       </section>
     </div>
   );
