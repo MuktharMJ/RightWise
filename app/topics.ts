@@ -1,3 +1,4 @@
+import { criminalIssues, plans } from "./protocols.ts";
 import { extra, additionalTips } from "./extra.ts";
 export const topics = [
   {
@@ -41,7 +42,12 @@ export const topics = [
     name: "Parivahan eChallan",
     url: "https://echallan.parivahan.gov.in/",
     hint: "Traffic stops, challans and records",
-    issues: ["Incorrect challan", "Traffic stop", "Payment status"],
+    issues: [
+      "Incorrect challan",
+      "Traffic stop",
+      "Payment status",
+      ...criminalIssues,
+    ],
     proof: [
       "Challan or reference number",
       "Date and location",
@@ -159,6 +165,7 @@ export const tips: Record<string, string[]> = {
     "Compare the vehicle, date and location with the official record. Note any mismatch.",
     "Write down what happened, when and where. Keep any written notice or receipt.",
     "Check the transaction reference and the portal status before requesting an update.",
+    ...criminalIssues.map((issue) => plans[issue][0]),
   ],
   house: [
     "Compare the move-out checklist with any deductions. Ask for a written breakdown.",

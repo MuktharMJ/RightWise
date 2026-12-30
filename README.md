@@ -37,7 +37,7 @@ Use fictional examples in demos and tests. Never commit personal documents, real
 
 ## Explore the prototype
 
-- **Explore rights** offers 30 situations across 10 categories. Filter by stage and role, expand a checklist, or bookmark guides in the current browser. Pocket downloads are plain text in the selected language.
+- **Explore rights** offers 34 situations across 10 categories. Open a category and choose a protocol. Changing stage or role changes the steps. The checklist tracks progress for each combination while the protocol is open. Download any voice note before leaving the page. The location control creates a map link and leaves sharing to the user. Filter by stage and role, expand a checklist, or bookmark guides in the current browser. Pocket downloads are plain text in the selected language.
 - **Ask RightWise** accepts typed questions, editable speech dictation and one PDF or TXT attachment at a time. Remove the file or reset the conversation to stop using it for future questions. Earlier excerpts stay visible until reset. The app matches questions to local guides and shows source links. If a compatible browser already has its built-in LanguageModel available, it can also answer from the selected guide. Otherwise the app displays the matching guide text. Check generated answers against the source.
 - **Document reader** accepts pasted text, TXT and selectable text from the first 20 pages of a PDF. It extracts lines locally and can summarize with the browser model. It does not perform OCR.
 - **Evidence vault** encrypts files in browser storage with a separate passphrase. Clearing site data deletes the vault. Lost passphrases cannot be recovered. The case list and timeline are separate and unencrypted.

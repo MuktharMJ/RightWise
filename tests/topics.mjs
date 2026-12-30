@@ -73,3 +73,44 @@ test("draft localization leaves the user's original account intact", () => {
       draft.includes(c.reply),
   );
 });
+
+import {
+  availableRoles,
+  plans,
+  protocol,
+  references,
+} from "../app/protocols.ts";
+test("each situation, stage and role has distinct instructions and localised content", () => {
+  const seen = new Set();
+  const catalogs =
+    "as bn brx doi gu hi kn ks kok mai ml mni mr ne or pa sa sat sd ta te ur"
+      .split(" ")
+      .map((code) =>
+        JSON.parse(
+          readFileSync(
+            new URL("../public/languages/" + code + ".json", import.meta.url),
+            "utf8",
+          ),
+        ),
+      );
+  for (const t of topics)
+    t.issues.forEach((issue, i) => {
+      assert.equal(plans[issue].length, 8, issue);
+      assert.equal(new URL(references(t, i)[0][1]).protocol, "https:");
+      for (const phase of [0, 1, 2])
+        for (const role of availableRoles(t.key, i)) {
+          const { steps, proof, caution } = protocol(t, i, phase, role);
+          const key = JSON.stringify(steps);
+          assert.ok(!seen.has(key), issue + " duplicate " + key);
+          seen.add(key);
+          for (const item of [...steps, ...proof, ...caution]) {
+            assert.ok(item, issue + " " + phase + " " + role);
+            assert.ok(
+              catalogs.every((d) => d[item]),
+              item,
+            );
+          }
+        }
+    });
+  assert.equal(seen.size, 342);
+});

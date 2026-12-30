@@ -1,0 +1,322 @@
+.protocols {
+  padding-bottom: 50px;
+}
+.protocols .sky {
+  margin: 17px 0 20px;
+}
+.protocols .sky h1 {
+  font-size: clamp(30px, 4vw, 47px);
+}
+.protocols .switch {
+  margin-bottom: 18px;
+}
+.protocols .line {
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.categoryDeck,
+.planGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin: 20px 0;
+}
+.categoryDeck a,
+.encounters article,
+.planGrid section,
+.protocolActions,
+.protocolDock {
+  border-radius: 24px;
+  border: 1px solid var(--line);
+  box-shadow: 0 6px 18px #06362a08;
+}
+.categoryDeck a {
+  padding: 23px;
+  display: flex;
+  gap: 18px;
+  align-items: center;
+}
+.categoryDeck a:hover,
+.encounters article:hover {
+  background: var(--soft);
+  border-color: var(--accent);
+}
+.categoryDeck img {
+  width: 74px;
+  border-radius: 22px;
+}
+.categoryDeck strong {
+  font-family: Fredoka, sans-serif;
+  font-size: 23px;
+  display: block;
+}
+.categoryDeck small {
+  font-size: 15px;
+  display: block;
+  opacity: 0.78;
+}
+.categoryDeck svg {
+  flex: none;
+  margin-inline-start: auto;
+  color: var(--accent);
+}
+.encounters article {
+  position: relative;
+  margin: 16px 0;
+}
+.encounters article > a {
+  padding: 22px 26px;
+  display: block;
+}
+.encounters small {
+  color: var(--accent);
+  font-size: 14px;
+  font-weight: 700;
+  display: block;
+  padding-inline-end: 44px;
+}
+.encounters h3 {
+  font-size: 24px;
+  margin: 6px 0;
+}
+.encounters .more {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 8px;
+}
+.protocols .mark {
+  background: var(--soft);
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: var(--accent);
+}
+.encounters .mark {
+  position: absolute;
+  inset-inline-end: 20px;
+  top: 16px;
+}
+.pager,
+.rolePills,
+.protocolDock {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.pager {
+  justify-content: space-between;
+}
+.pager button,
+.rolePills button {
+  padding: 11px 18px;
+  border-radius: 22px;
+  background: var(--soft);
+  font-weight: 650;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+.rolePills {
+  margin-top: 12px;
+}
+.rolePills [aria-pressed="true"] {
+  background: #006e61;
+  color: #fff;
+}
+.protocolActions {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin: 24px 0;
+  padding: 15px 0;
+  background: var(--soft);
+}
+.protocolActions > * {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  flex-direction: column;
+  text-align: center;
+  font-size: 14px;
+  font-weight: 650;
+  padding: 6px;
+  overflow-wrap: anywhere;
+}
+.protocolActions svg {
+  color: var(--accent);
+}
+.protocolActions a,
+.protocolActions a svg,
+.protocolActions button[aria-pressed="true"] {
+  color: #c74643;
+}
+.protocols audio {
+  max-width: 100%;
+}
+.planGrid section {
+  padding: 26px;
+  border-inline-start: 5px solid #20a37f;
+}
+.planGrid section + section {
+  border-inline-start-color: #e67e68;
+}
+.planGrid h2,
+.planGrid summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 26px;
+}
+.planGrid h2 svg {
+  color: #20a37f;
+}
+.planGrid section + section h2 svg {
+  color: #e67e68;
+}
+.planGrid li {
+  padding: 5px 0;
+  line-height: 1.55;
+}
+.planGrid ul,
+.planGrid ol {
+  padding-inline-start: 22px;
+}
+.planGrid summary {
+  justify-content: space-between;
+  font: 700 17px/1.5 inherit;
+  cursor: pointer;
+  font-size: 18px;
+  font-weight: 700;
+}
+.planGrid details {
+  border-top: 1px solid var(--line);
+  padding-top: 18px;
+}
+.planGrid details a {
+  display: flex;
+  margin-top: 12px;
+}
+.planGrid details p {
+  font-size: 14px;
+  margin-top: 12px;
+}
+.protocolDock {
+  position: relative;
+  bottom: 0;
+  z-index: 3;
+  background: white;
+  padding: 12px 18px;
+  margin-top: 18px;
+  gap: 22px;
+  box-shadow: 0 6px 25px #062b2522;
+}
+.protocolDock .btn {
+  margin-inline-start: auto;
+}
+.planSheet {
+  width: min(660px, 100%);
+  max-height: 85dvh;
+  margin: auto auto 0;
+  color: var(--ink);
+  border: 0;
+  border-radius: 26px 26px 0 0;
+  padding: 0;
+}
+.planSheet::backdrop {
+  background: #001e187f;
+  backdrop-filter: blur(4px);
+}
+.planSheet section {
+  padding: 28px;
+}
+.planSheet label {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 0;
+  padding: 14px 0;
+  cursor: pointer;
+  border-bottom: 1px solid var(--line);
+}
+.planSheet input {
+  width: 21px;
+  height: 21px;
+  margin: 0;
+  accent-color: #007263;
+  flex: none;
+}
+.planSheet label:has(:checked) {
+  text-decoration: line-through;
+  opacity: 0.7;
+}
+.planSheet progress,
+.planSheet .btn {
+  width: 100%;
+  margin-top: 18px;
+  accent-color: #007263;
+}
+html[data-theme="dark"] .protocolDock,
+html[data-theme="dark"] .planSheet {
+  background: #132e29;
+}
+html[data-theme="dark"] .protocolActions a,
+html[data-theme="dark"] .protocolActions a svg {
+  color: #ffad9d;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .planGrid,
+  .planSheet[open] {
+    animation: showSteps 0.26s ease-out;
+  }
+  @keyframes showSteps {
+    from {
+      opacity: 0.4;
+      transform: translateY(12px);
+    }
+  }
+}
+@media (max-width: 760px) {
+  .categoryDeck,
+  .planGrid {
+    grid-template-columns: 1fr;
+  }
+  .categoryDeck a {
+    padding: 16px;
+    gap: 12px;
+  }
+  .categoryDeck img {
+    width: 54px;
+    border-radius: 17px;
+  }
+  .categoryDeck strong {
+    font-size: 20px;
+  }
+  .encounters article > a,
+  .planGrid section,
+  .planSheet section {
+    padding: 18px;
+  }
+  .protocolActions {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .protocolDock {
+    gap: 12px;
+    justify-content: space-around;
+  }
+  .protocolDock .btn {
+    width: 100%;
+  }
+  .protocolDock .more {
+    font-size: 14px;
+  }
+  .rolePills button {
+    font-size: 14px;
+    padding: 10px 14px;
+  }
+  .protocols h2 {
+    font-size: 24px;
+  }
+}

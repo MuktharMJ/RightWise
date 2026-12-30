@@ -9,7 +9,7 @@ export const pages: Record<string, string[]> = {
   ],
   "/explore": [
     "Explore your rights in India",
-    "Browse everyday legal situations in English and Hindi. Find guidance for right now, preparation and follow-up.",
+    "Browse everyday legal situations in English and 22 Indian languages. Find guidance for right now, preparation and follow-up.",
   ],
   "/resources": [
     "Official legal resources in India",
@@ -21,7 +21,7 @@ export const pages: Record<string, string[]> = {
   ],
   "/offline": [
     "Offline rights guides",
-    "Save bilingual pocket guides for ten everyday situations in India.",
+    "Save multilingual pocket guides for ten everyday topics in India.",
   ],
   "/emergency": [
     "Emergency contacts for India",
@@ -31,6 +31,20 @@ export const pages: Record<string, string[]> = {
     "RightWise tools",
     "Explore document review, guided drafts, case timelines and private file storage.",
   ],
+  ...Object.fromEntries(
+    topics.flatMap((t) =>
+      t.issues.map((issue, i) => [
+        "/explore/" + t.key + "/" + i,
+        [
+          issue + " | RightWise",
+          t.title +
+            " · " +
+            issue +
+            ". Explore steps, cautions and official resources.",
+        ],
+      ]),
+    ),
+  ),
   ...Object.fromEntries(
     topics.map((t) => [
       "/explore/" + t.key,

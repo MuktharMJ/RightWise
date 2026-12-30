@@ -1,6 +1,7 @@
 "use client";
 import { useLanguage } from "./language";
 import { LanguageMenu } from "./language";
+import { plans, references } from "./protocols";
 import ThemeToggle from "./theme";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
@@ -222,67 +223,13 @@ function Library({ help }: { help: boolean }) {
     </>
   );
 }
-function External({ t }: { t: Topic }) {
-  const { tr, lang } = useLanguage();
+function External({ t, index }: { t: Topic; index: number }) {
+  const { tr } = useLanguage();
+  const [label, url] = references(t, index)[0];
   return (
-    <a href={t.url} target="_blank" rel="noreferrer" className="more">
-      {tr(t.name)} <ArrowUpRight />
+    <a className="more" href={url} target="_blank" rel="noreferrer">
+      {tr(label)} <ArrowUpRight />
     </a>
-  );
-}
-function Guide({ t }: { t: Topic }) {
-  const { tr, lang } = useLanguage();
-  return (
-    <div className="narrow">
-      <Link className="more" href="/explore">
-        <ArrowLeft />
-        {tr("All topics")}{" "}
-      </Link>
-      <section className="topicHead" style={{ background: t.color }}>
-        <img src={"/" + t.key + ".webp"} alt="" />
-        <div>
-          <h1>{tr(t.title)}</h1>
-          <p>{tr(t.hint)}</p>
-        </div>
-      </section>
-      <div className="panel">
-        <h2>{tr("What do you need help with?")}</h2>
-        {t.issues.map((v, i) => (
-          <Link key={v} href={"/help/" + t.key + "/" + i} className="choice">
-            <div>
-              {tr(v)}
-              <p className="tip">{tr(tips[t.key][i])}</p>
-            </div>
-            <ChevronRight />
-          </Link>
-        ))}
-      </div>
-      <div className="panel">
-        <h2>{tr("What to gather")}</h2>
-        <Link className="more" href={"/ask/" + t.key}>
-          {tr("Ask RightWise about this topic →")}{" "}
-        </Link>
-        <p>
-          {tr(
-            "Keep a dated copy of what happened. These records may help you explain your situation.",
-          )}{" "}
-        </p>
-        {t.proof.map((v) => (
-          <div key={v} className="record">
-            <Check />
-            {tr(v)}
-          </div>
-        ))}
-        <hr />
-        <h3>{tr("Check the official source")}</h3>
-        <p>
-          {tr(
-            "Procedures can vary. Confirm the relevant rules and deadlines before sending your response.",
-          )}{" "}
-        </p>
-        <External t={t} />
-      </div>
-    </div>
   );
 }
 function Resources() {
@@ -461,6 +408,15 @@ function Wizard({
   const [c, C] = useState(start),
     [step, S] = useState(start.id ? 2 : 0),
     [changed, D] = useState(false);
+  const issueIndex = t.issues.indexOf(c.issue),
+    plan = plans[c.issue];
+  const criminal = t.key === "car" && issueIndex >= 3;
+  const records = [
+    ...new Set([
+      plan[7],
+      ...(criminal ? ["Your own observations", "Relevant details"] : t.proof),
+    ]),
+  ];
   const change = (patch: Partial<Case>) => {
     C({ ...c, ...patch });
     D(true);
@@ -512,7 +468,9 @@ function Wizard({
           <>
             <h2>{tr("Tell us what happened")}</h2>
             <div className="chips">
-              <Link href={"/ask/" + t.key}>{tr("Ask RightWise")}</Link>
+              <Link href={"/ask/" + t.key + "/" + issueIndex}>
+                {tr("Ask RightWise")}
+              </Link>
               <Link href="/documents">{tr("Review a document")}</Link>
               <Link href="/emergency">{tr("Urgent help")}</Link>
             </div>
@@ -525,7 +483,13 @@ function Wizard({
               {tr("Choose an issue")}{" "}
               <select
                 value={c.issue}
-                onChange={(e) => change({ issue: e.target.value })}
+                onChange={(e) =>
+                  change({
+                    issue: e.target.value,
+                    proof: [],
+                    goal: e.target.value === t.issues[0] ? t.goal : "",
+                  })
+                }
               >
                 {t.issues.map((v) => (
                   <option value={v} key={v}>
@@ -535,7 +499,7 @@ function Wizard({
               </select>
             </label>
             <label>
-              {tr(t.questions[0])}
+              {tr(criminal ? "What happened and when?" : t.questions[0])}
               <textarea
                 required
                 value={c.facts}
@@ -548,7 +512,11 @@ function Wizard({
               />
             </label>
             <label>
-              {tr(t.questions[1])}
+              {tr(
+                criminal
+                  ? "What steps have you already taken?"
+                  : t.questions[1],
+              )}
               <textarea
                 value={c.reply}
                 onChange={(e) => change({ reply: e.target.value })}
@@ -567,15 +535,13 @@ function Wizard({
         ) : step === 1 ? (
           <>
             <h2>{tr("What records do you have?")}</h2>
-            <p className="callout">
-              {tr(tips[t.key][t.issues.indexOf(c.issue)])}
-            </p>
+            <p className="callout">{tr(plan[2])}</p>
             <p>
               {tr("Tick what you have for “")}
               {tr(c.issue)}
               {tr("”. Keep original files with you.")}{" "}
             </p>
-            {t.proof.map((v) => (
+            {records.map((v) => (
               <label className="choice" key={v}>
                 <input
                   type="checkbox"
@@ -592,13 +558,13 @@ function Wizard({
               </label>
             ))}
             <p>
-              {c.proof.length} {tr("of")} {t.proof.length}{" "}
+              {c.proof.length} {tr("of")} {records.length}{" "}
               {tr("records ready.")}{" "}
-              {c.proof.length !== t.proof.length
+              {c.proof.length !== records.length
                 ? tr("You can continue without the missing items.")
                 : tr("Review your draft next.")}
             </p>
-            <External t={t} />
+            <External t={t} index={issueIndex} />
           </>
         ) : (
           <>
@@ -622,7 +588,7 @@ function Wizard({
               value={c.draft}
               onChange={(e) => C({ ...c, draft: e.target.value })}
             />
-            <External t={t} />
+            <External t={t} index={issueIndex} />
             <div className="buttons">
               <button
                 className="btn"
@@ -729,6 +695,7 @@ export default function Site() {
   const initial = t ? fresh(t) : null;
   if (initial && t && opt)
     initial.issue = t.issues[Number(opt)] || initial.issue;
+  if (initial && initial.issue !== t.issues[0]) initial.goal = "";
   const profile = (
     <div className="narrow">
       <div className="panel">
@@ -778,14 +745,16 @@ export default function Site() {
     ) : section === "resources" ? (
       <Resources />
     ) : section === "explore" ? (
-      key ? (
-        t ? (
-          <Guide t={t} />
-        ) : (
-          missing
-        )
+      key &&
+      (!t ||
+        (opt !== undefined &&
+          (!/^\d+$/.test(opt) || !t.issues[Number(opt)]))) ? (
+        missing
       ) : (
-        <Explore />
+        <Explore
+          topic={t}
+          index={opt === undefined ? undefined : Number(opt)}
+        />
       )
     ) : section === "help" && !key ? (
       <Library help />
@@ -795,6 +764,7 @@ export default function Site() {
       <Workspace
         key={bucket + path}
         section={section}
+        issueIndex={Number(opt)}
         id={key}
         cases={cases}
         update={update}

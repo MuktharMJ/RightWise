@@ -1,4 +1,5 @@
 "use client";
+import { plans, references } from "./protocols";
 import { useUpload, type Progress } from "./upload";
 import { useLanguage } from "./language";
 import { useState, useEffect, useRef } from "react";
@@ -364,7 +365,8 @@ function match(q: string, context?: Topic, tr = (v: string) => v) {
     return { t: context, i: -1 };
   if (context && /[^\x00-\x7f]/.test(q)) return { t: context, i: -1 };
 }
-function Ask({ topic }: { topic?: Topic }) {
+function Ask({ topic, issueIndex }: { topic?: Topic; issueIndex: number }) {
+  const chosen = topic?.issues[issueIndex];
   const { tr, lang } = useLanguage();
   const model = useModel(),
     [busy, B] = useState(false),
@@ -375,6 +377,7 @@ function Ask({ topic }: { topic?: Topic }) {
         text: string;
         t?: Topic;
         ai?: boolean;
+        issueId?: number;
         file?: string;
         excerpt?: string;
       }[]
@@ -413,6 +416,11 @@ function Ask({ topic }: { topic?: Topic }) {
         : match(question, context, tr)) ||
       (attachment ? match(attachment.text, undefined, tr) : undefined);
     const t = found?.t;
+    const issueId =
+      found?.i >= 0
+        ? found.i
+        : (msgs.at(-1)?.issueId ?? (chosen ? issueIndex : undefined));
+    const plan = t && plans[t.issues[issueId]];
     const words = question
       .toLowerCase()
       .split(/\s+/)
@@ -454,12 +462,14 @@ function Ask({ topic }: { topic?: Topic }) {
             question.includes(w),
           );
         text = proof
-          ? tr("Records to gather") + " — " + t.proof.map(tr).join(", ")
+          ? tr("Records to gather") +
+            " — " +
+            (plan ? [plan[7]] : t.proof).map(tr).join(", ")
           : contact
-            ? tr(t.name)
+            ? tr(references(t, issueId)[0][0])
             : [
-                found.i < 0 ? guides[t.key][2] : tips[t.key][found.i],
-                guides[t.key][1],
+                plan ? plan[0] : guides[t.key][2],
+                plan ? plan[1] : guides[t.key][1],
               ]
                 .map(tr)
                 .join(" ");
@@ -480,7 +490,7 @@ function Ask({ topic }: { topic?: Topic }) {
     }
     A((m) => [
       ...m,
-      { q: question, text, t, ai, file: attachment?.name, excerpt },
+      { q: question, text, t, ai, issueId, file: attachment?.name, excerpt },
     ]);
     B(false);
   }
@@ -513,14 +523,18 @@ function Ask({ topic }: { topic?: Topic }) {
         <div className="thread" ref={thread} aria-live="polite">
           {!msgs.length && (
             <>
-              <h2>{topic ? tr(topic.title) : tr("What’s on your mind?")}</h2>
+              <h2>
+                {topic ? tr(chosen || topic.title) : tr("What’s on your mind?")}
+              </h2>
               <p>
                 {tr(
                   "Ask about everyday situations in India. Leave out personal details.",
                 )}{" "}
               </p>
               {(topic
-                ? topic.issues
+                ? chosen
+                  ? [chosen, "What proof do I need?", "Who do I contact?"]
+                  : topic.issues
                 : [
                     tr("My seller refused a refund"),
                     tr("I received a college hearing notice"),
@@ -534,7 +548,7 @@ function Ask({ topic }: { topic?: Topic }) {
               ))}
             </>
           )}
-          {msgs.map(({ q, text, t, ai, file, excerpt }, i) => (
+          {msgs.map(({ q, text, t, ai, issueId, file, excerpt }, i) => (
             <div key={i}>
               <div className="bubble">
                 {file && (
@@ -559,14 +573,21 @@ function Ask({ topic }: { topic?: Topic }) {
                   <>
                     <a
                       className="more"
-                      href={t.url}
+                      href={references(t, issueId)[0][1]}
                       target="_blank"
                       rel="noreferrer"
                     >
-                      {tr(t.name)} ↗
+                      {tr(references(t, issueId)[0][0])} ↗
                     </a>
                     <br />
-                    <Link className="more" href={"/help/" + t.key}>
+                    <Link
+                      className="more"
+                      href={
+                        "/help/" +
+                        t.key +
+                        (issueId !== undefined ? "/" + issueId : "")
+                      }
+                    >
                       {tr("Start a guided draft →")}{" "}
                     </Link>
                   </>
@@ -1101,6 +1122,7 @@ export const routes = toolkit
   .filter((x) => !["help", "resources"].includes(x))
   .concat("tools");
 export function Workspace({
+  issueIndex,
   section,
   id,
   cases,
@@ -1108,6 +1130,7 @@ export function Workspace({
   bucket,
 }: {
   section: string;
+  issueIndex: number;
   id?: string;
   cases: Case[];
   update: (a: Case[]) => boolean;
@@ -1124,7 +1147,7 @@ export function Workspace({
       ) : null}
       {section !== "ask" && tool && <h1>{tr(tool[1])}</h1>}
       {section === "ask" ? (
-        <Ask topic={topics.find((t) => t.key === id)} />
+        <Ask issueIndex={issueIndex} topic={topics.find((t) => t.key === id)} />
       ) : section === "vault" ? (
         <Vault bucket={bucket} cases={cases} selected={id} />
       ) : section === "documents" ? (
