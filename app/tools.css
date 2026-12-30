@@ -1027,3 +1027,121 @@ body .auth label {
 .importBox div button:hover {
   color: var(--accent);
 }
+
+.authOnly {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 100svh;
+  max-width: 1020px;
+  padding: 28px 0 6vh;
+  gap: 22px;
+}
+.authOnly .auth {
+  width: 100%;
+  margin: 0;
+}
+.authTop,
+.googleEntry,
+.emailRule,
+.dashboardIntro {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.authTop,
+.dashboardIntro {
+  justify-content: space-between;
+}
+.authTop .more {
+  font-weight: 650;
+  font-size: 15px;
+}
+.authOnly .auth form {
+  padding-block: clamp(26px, 3.3vw, 46px);
+}
+.googleEntry {
+  justify-content: center;
+  border: 1px solid #8bb7ae80;
+  border-radius: 40px;
+  min-height: 54px;
+  width: 100%;
+  font-size: 16px;
+  font-weight: 650;
+  margin: 24px 0 16px;
+  padding: 8px 10px;
+}
+.googleEntry:hover {
+  background: #79dfbb17;
+}
+.emailRule {
+  font-size: 13px;
+  opacity: 0.76;
+  justify-content: center;
+}
+.emailRule:before,
+.emailRule:after {
+  content: "";
+  height: 1px;
+  flex: 1;
+  background: #89b9ad80;
+}
+.authOnly .artpanel {
+  padding: 18px;
+}
+.authOnly .artpanel p {
+  max-width: 90%;
+}
+.authOnly .orbit {
+  max-width: 332px;
+  margin-bottom: 12px;
+}
+.dashboardIntro {
+  margin: 22px 0 36px;
+  padding: 36px;
+  border-radius: 26px;
+  background: linear-gradient(115deg, #cef9ee, #aeeacd);
+  color: #103d34;
+  flex-wrap: wrap;
+  overflow-wrap: anywhere;
+}
+.dashboardIntro h1 {
+  font-size: clamp(30px, 4vw, 48px);
+  margin: 6px 0;
+}
+.dashboardPage {
+  padding-bottom: 50px;
+}
+.dashboardPage > .line {
+  margin: 36px 0 18px;
+}
+@media (max-width: 760px) {
+  .authOnly {
+    justify-content: flex-start;
+    gap: 16px;
+    padding: 18px 0 30px;
+  }
+  .authOnly .auth form {
+    padding: 18px 15px;
+  }
+  .authOnly .auth .artpanel {
+    min-height: 0;
+    padding: 6px;
+  }
+  .authOnly .auth .orbit {
+    max-width: 142px;
+    margin: 0;
+  }
+  .authOnly .auth form h1 {
+    font-size: 31px;
+  }
+  .authTop .logo {
+    font-size: 22px;
+  }
+  .authTop .more {
+    font-size: 13px;
+  }
+  .dashboardIntro {
+    padding: 22px;
+  }
+}

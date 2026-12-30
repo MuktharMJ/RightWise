@@ -1448,5 +1448,12 @@
   "Invalid email": "अवैध ईमेल",
   "Upcoming deadlines": "फुडारी कळीं",
   "Display": "दाखय",
-  "Login and security": "लॉग इन आनी सुरक्षाव्यवस्था"
+  "Login and security": "लॉग इन आनी सुरक्षाव्यवस्था",
+  "Continue with Google": "गूगला वांगडा चालू दवरात",
+  "or use email": "वा ईमेल वापरात",
+  "Back to home": "घरा परत वच.",
+  "Dashboard": "डॅशबोर्ड",
+  "Welcome": "येवकार.",
+  "Choose a tool to get started.": "सुरवात करपा खातीर साधन निवड.",
+  "Google sign-in is a preview. Please use email to log in.": "गूगल साइन - इन हो एक पूर्वावलोकन. उपकार करून लॉग इन करपाक ईमेल वापरात."
 }

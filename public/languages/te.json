@@ -1448,5 +1448,12 @@
   "Invalid email": "చెల్లని ఇమెయిల్",
   "Upcoming deadlines": "రాబోయే గడువు",
   "Display": "ప్రదర్శన",
-  "Login and security": "లాగిన్ మరియు భద్రత"
+  "Login and security": "లాగిన్ మరియు భద్రత",
+  "Continue with Google": "గూగుల్తో కొనసాగండి",
+  "or use email": "లేదా ఇమెయిల్ను ఉపయోగించండి",
+  "Back to home": "ఇంటికి తిరిగి వెళ్ళు.",
+  "Dashboard": "డాష్బోర్డ్",
+  "Welcome": "స్వాగతం",
+  "Choose a tool to get started.": "ప్రారంభించడానికి ఒక సాధనాన్ని ఎంచుకోండి.",
+  "Google sign-in is a preview. Please use email to log in.": "గూగుల్ సైన్ - ఇన్ అనేది ఒక ప్రివ్యూ. దయచేసి లాగిన్ అవ్వడానికి ఇమెయిల్ను ఉపయోగించండి."
 }

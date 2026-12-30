@@ -161,7 +161,11 @@ export function ProfileMenu({
             <div className="menuSheet">
               {(
                 [
-                  ["/", "Home", House],
+                  [
+                    user ? "/dashboard" : "/",
+                    user ? "Dashboard" : "Home",
+                    House,
+                  ],
                   ["/cases", "My cases", FolderOpen],
                   ["/explore?saved=1", "Saved guides", Bookmark],
                   ["/documents", "Document reader", FileText],

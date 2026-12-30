@@ -1448,5 +1448,12 @@
   "Invalid email": "അസാധുവായ ഇമെയിൽ",
   "Upcoming deadlines": "വരാനിരിക്കുന്ന സമയപരിധി",
   "Display": "പ്രദർശനം",
-  "Login and security": "ലോഗിൻ ചെയ്യുകയും സുരക്ഷ നൽകുകയും ചെയ്യുക"
+  "Login and security": "ലോഗിൻ ചെയ്യുകയും സുരക്ഷ നൽകുകയും ചെയ്യുക",
+  "Continue with Google": "ഗൂഗിളിൽ തുടരുക",
+  "or use email": "അല്ലെങ്കിൽ ഇമെയിൽ ഉപയോഗിക്കുക",
+  "Back to home": "വീട്ടിലേക്ക് മടങ്ങുക.",
+  "Dashboard": "ഡാഷ്ബോർഡ്",
+  "Welcome": "സ്വാഗതം",
+  "Choose a tool to get started.": "ആരംഭിക്കുന്നതിന് ഒരു ഉപകരണം തിരഞ്ഞെടുക്കുക.",
+  "Google sign-in is a preview. Please use email to log in.": "ഗൂഗിൾ സൈൻ - ഇൻ ഒരു പ്രിവ്യൂ ആണ്. ലോഗിൻ ചെയ്യാൻ ദയവായി ഇമെയിൽ ഉപയോഗിക്കുക."
 }

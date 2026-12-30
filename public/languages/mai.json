@@ -1448,5 +1448,12 @@
   "Invalid email": "अमान्य ईमेल",
   "Upcoming deadlines": "आगामी समय सीमा",
   "Display": "प्रदर्शित करू।",
-  "Login and security": "लॉगइन आ सुरक्षा"
+  "Login and security": "लॉगइन आ सुरक्षा",
+  "Continue with Google": "गूगलक संग जारी राखू।",
+  "or use email": "वा ईमेलक उपयोग करू।",
+  "Back to home": "घर वापस आ जाओ।",
+  "Dashboard": "डैशबोर्ड",
+  "Welcome": "स्वागत अछि।",
+  "Choose a tool to get started.": "शुरू करबाक लेल एकटा उपकरण चुनू।",
+  "Google sign-in is a preview. Please use email to log in.": "गूगल साइन - इन एकटा पूर्वावलोकन अछि। कृपया लॉग - इन करबाक लेल ईमेलक उपयोग करू।"
 }

@@ -1448,5 +1448,12 @@
   "Invalid email": "অবৈধ ইমেল",
   "Upcoming deadlines": "আসন্ন সময়সীমা",
   "Display": "প্রদর্শন",
-  "Login and security": "লগইন এবং নিরাপত্তা"
+  "Login and security": "লগইন এবং নিরাপত্তা",
+  "Continue with Google": "গুগলের সাথে চালিয়ে যান",
+  "or use email": "অথবা ইমেল ব্যবহার করুন",
+  "Back to home": "বাড়ি ফিরে যাওয়া।",
+  "Dashboard": "ড্যাশবোর্ড",
+  "Welcome": "স্বাগতম।",
+  "Choose a tool to get started.": "শুরু করার জন্য একটি টুল বেছে নিন।",
+  "Google sign-in is a preview. Please use email to log in.": "গুগল সাইন - ইন হল একটি প্রাকদর্শন। লগ ইন করতে দয়া করে ইমেল ব্যবহার করুন।"
 }

@@ -1448,5 +1448,12 @@
   "Invalid email": "अमान्य ईमेल",
   "Upcoming deadlines": "आगामि - कालसीमाः",
   "Display": "प्रदर्शनीयम्।",
-  "Login and security": "प्रवेशं तथा सुरक्षा"
+  "Login and security": "प्रवेशं तथा सुरक्षा",
+  "Continue with Google": "गूगल् इत्यनेन सह अनुवर्तयतु।",
+  "or use email": "अथवा ईमेल् इत्यस्य उपयोगं करोतु।",
+  "Back to home": "गृहं प्रति निवर्त्यताम्।",
+  "Dashboard": "ड्याश्बोर्ड्",
+  "Welcome": "स्वागतम।",
+  "Choose a tool to get started.": "आरम्भार्थं एकं साधनं चिनोतु।",
+  "Google sign-in is a preview. Please use email to log in.": "गूगल् - सैन् - इन् इति पूर्वावलोकनम् अस्ति। कृपया प्रवेशार्थं ईमेल् इत्यस्य उपयोगं करोतु।"
 }

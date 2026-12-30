@@ -1448,5 +1448,12 @@
   "Invalid email": "செல்லாத மின்னஞ்சல்",
   "Upcoming deadlines": "வரவிருக்கும் காலக்கெடுவை",
   "Display": "காட்சிப்படுத்துதல்",
-  "Login and security": "உள்நுழைவு மற்றும் பாதுகாப்பு"
+  "Login and security": "உள்நுழைவு மற்றும் பாதுகாப்பு",
+  "Continue with Google": "கூகிள் தொடர்கிறது",
+  "or use email": "அல்லது மின்னஞ்சலைப் பயன்படுத்தவும்",
+  "Back to home": "வீடு திரும்பும்.",
+  "Dashboard": "டாஷ்போர்டு",
+  "Welcome": "வரவேற்கிறேன்.",
+  "Choose a tool to get started.": "தொடங்குவதற்கு ஒரு கருவியைத் தேர்ந்தெடுக்கவும்.",
+  "Google sign-in is a preview. Please use email to log in.": "கூகிள் உள்நுழைவு ஒரு முன்னோட்டமாகும். தயவுசெய்து உள்நுழைய மின்னஞ்சலைப் பயன்படுத்தவும்."
 }

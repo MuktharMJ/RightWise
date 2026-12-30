@@ -52,10 +52,10 @@ const nav = [
   ["/tools", "Tools", BookOpen],
   ["/emergency", "Emergency", LifeBuoy],
 ] as const;
-function Logo() {
+function Logo({ dashboard = false }: { dashboard?: boolean } = {}) {
   const { tr, lang } = useLanguage();
   return (
-    <Link href="/" className="logo">
+    <Link href={dashboard ? "/dashboard" : "/"} className="logo">
       <i>
         <ShieldCheck size={26} strokeWidth={2.6} />
       </i>
@@ -333,6 +333,34 @@ function Auth({ signup, done }: { signup: boolean; done: (u: User) => void }) {
             ? tr("Keep your drafts organised on this browser.")
             : tr("Log in to your RightWise workspace.")}
         </p>
+        <button
+          className="googleEntry"
+          type="button"
+          onClick={() =>
+            E("Google sign-in is a preview. Please use email to log in.")
+          }
+        >
+          <svg width="21" height="21" viewBox="0 0 24 24" aria-hidden="true">
+            <path
+              fill="#4285F4"
+              d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.77h3.57c2.09-1.92 3.27-4.75 3.27-8.1Z"
+            />
+            <path
+              fill="#34A853"
+              d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77C14.73 18.23 13.48 18.62 12 18.62c-2.86 0-5.29-1.93-6.16-4.53H2.15v2.84A11 11 0 0 0 12 23Z"
+            />
+            <path
+              fill="#FBBC05"
+              d="M5.84 14.09a6.6 6.6 0 0 1 0-4.18V7.07H2.15a11 11 0 0 0 0 9.86Z"
+            />
+            <path
+              fill="#EA4335"
+              d="M12 5.38c1.62 0 3.06.56 4.2 1.64l3.15-3.15A10.55 10.55 0 0 0 12 1a11 11 0 0 0-9.85 6.07l3.69 2.84C6.71 7.31 9.14 5.38 12 5.38Z"
+            />
+          </svg>
+          {tr("Continue with Google")}
+        </button>
+        <div className="emailRule">{tr("or use email")}</div>
         {signup && (
           <label>
             {tr("Your name")}{" "}
@@ -391,9 +419,6 @@ function Auth({ signup, done }: { signup: boolean; done: (u: User) => void }) {
             {signup ? tr("Log in") : tr("Sign up")}
           </Link>
         </p>
-        <Link href="/help" className="more">
-          {tr("Continue as guest")} <ChevronRight />
-        </Link>
       </form>
     </section>
   );
@@ -792,15 +817,14 @@ export default function Site() {
         body: JSON.stringify({ action: "logout" }),
       });
       if (!res.ok) throw Error();
-      U(null);
-      A([]);
-      router.replace("/");
+      window.location.replace("/");
     } catch {
       N(tr("Could not log out. Please retry."));
     }
   }
   useEffect(() => {
     const names: Record<string, string> = {
+      dashboard: "Dashboard",
       login: "Log in",
       signup: "Get started",
       ask: "Ask RightWise",
@@ -843,6 +867,12 @@ export default function Site() {
       </Link>
     </div>
   );
+  const authRoute = section === "login" || section === "signup";
+  useEffect(() => {
+    if (!ready) return;
+    if (authRoute && user) router.replace("/dashboard");
+    if (!user && section === "dashboard") router.replace("/login");
+  }, [ready, user, section, authRoute, router]);
   const page =
     path === "/" ? (
       <Home />
@@ -864,6 +894,37 @@ export default function Site() {
       <Library help />
     ) : !ready && !["emergency", "offline", "tools"].includes(section) ? (
       <div className="empty">{tr("Opening workspace…")}</div>
+    ) : section === "dashboard" ? (
+      user ? (
+        <div className="dashboardPage">
+          <section className="dashboardIntro">
+            <div>
+              <b>{tr("Dashboard")}</b>
+              <h1>
+                {tr("Welcome")}, {user.name.split(" ")[0]}!
+              </h1>
+              <p>{tr("Choose a tool to get started.")}</p>
+            </div>
+            <div className="buttons">
+              <Link className="btn" href="/help">
+                <Plus size={18} />
+                {tr("New case")}
+              </Link>
+              <Link className="btn light" href="/cases">
+                {tr("My cases")} · {cases.length}
+              </Link>
+            </div>
+          </section>
+          <Tools />
+          <div className="line">
+            <h2>{tr("Explore by topic")}</h2>
+            <Link className="more" href="/explore">
+              {tr("View all guides")} <ArrowRight />
+            </Link>
+          </div>
+          <TopicGrid />
+        </div>
+      ) : null
     ) : ["profile", "settings"].includes(section) ? (
       profile
     ) : routes.includes(section) ? (
@@ -884,7 +945,6 @@ export default function Site() {
           signup={section === "signup"}
           done={(u) => {
             U(u);
-            router.push("/cases");
           }}
         />
       )
@@ -971,10 +1031,23 @@ export default function Site() {
     ) : (
       missing
     );
+  if (authRoute || (!user && ["account", "dashboard"].includes(section)))
+    return (
+      <main className="authOnly">
+        <div className="authTop">
+          <Logo />
+          <Link className="more" href="/">
+            <ArrowLeft size={18} />
+            {tr("Back to home")}
+          </Link>
+        </div>
+        {ready && !user && section !== "dashboard" ? page : null}
+      </main>
+    );
   return (
     <MotionConfig reducedMotion={prefs.reduce ? "always" : "user"}>
       <header>
-        <Logo />
+        <Logo dashboard={!!user} />
         <nav className={open ? "open" : ""}>
           {nav.map(([url, name, Icon]) => (
             <Link

@@ -2,91 +2,121 @@
 import { useEffect, useRef } from "react";
 import { useReducedMotion } from "framer-motion";
 
-const grid = 19;
-const clamp = (v: number) => Math.min(1, Math.max(0, v));
-const smooth = (v: number) => v * v * (3 - 2 * v);
-const particles = Array.from({ length: grid * grid }, (_, i) => {
-  const x = ((i % grid) - 9) / 9,
-    y = (Math.floor(i / grid) - 9) / 9;
-  const r = Math.hypot(x, y),
-    seed = i * 13.782;
-  return {
-    x,
-    y,
-    r,
-    seed,
-    delay: 0.32 * (1 - (x + y) / 2) + 0.09 * Math.sin(seed),
-    angle: Math.atan2(y, x),
-  };
-});
-
+// Sample the three outlines at equal distances so each dash has a destination.
+const symbols = [
+  [
+    "M180 53V244",
+    "M166 39a14 14 0 1 0 28 0a14 14 0 1 0 -28 0",
+    "M52 91Q116 95 180 66Q244 95 308 91",
+    "M38 183L88 92L138 183Q88 251 38 183Z",
+    "M222 183L272 92L322 183Q272 251 222 183Z",
+    "M148 256Q180 244 212 256",
+    "M118 277H242",
+  ],
+  [
+    "M180 27Q225 60 289 68V138Q287 240 180 290Q73 240 71 138V68Q135 60 180 27Z",
+    "M180 48Q218 74 270 85V140Q268 222 180 269Q92 222 90 140V85Q142 74 180 48Z",
+    "M130 150L166 186L232 113",
+  ],
+  [
+    "M65 48Q121 39 180 75Q239 39 295 48V234Q231 224 180 260Q129 224 65 234Z",
+    "M180 75V260",
+    "M45 72H32V258Q103 247 180 281Q257 247 328 258V72H315",
+    "M94 99L148 114",
+    "M94 134L148 149",
+    "M94 169L130 179",
+    "M212 114L266 99",
+    "M212 149L266 134",
+    "M212 184L248 174",
+  ],
+];
+function points(paths: string[]) {
+  const strokes = paths.map((d) => {
+    const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+    path.setAttribute("d", d);
+    return { path, len: path.getTotalLength() };
+  });
+  const length = strokes.reduce((s, p) => s + p.len, 0);
+  return Array.from({ length: 134 }, (_, i) => {
+    let distance = ((i + 0.5) * length) / 134;
+    const { path, len } = strokes.find((p) => {
+      if (distance < p.len) return true;
+      distance -= p.len;
+      return false;
+    })!;
+    const p = path.getPointAtLength(distance),
+      a = path.getPointAtLength(Math.max(0, distance - 1)),
+      b = path.getPointAtLength(Math.min(len, distance + 1));
+    return {
+      x: p.x,
+      y: p.y,
+      angle: Math.atan2(b.y - a.y, b.x - a.x),
+      size: (length / 134) * 0.31,
+    };
+  });
+}
 export function ParticleField() {
-  const canvas = useRef<HTMLCanvasElement>(null);
-  const reduced = useReducedMotion();
+  const ref = useRef<HTMLCanvasElement>(null),
+    reduced = useReducedMotion();
   useEffect(() => {
-    const el = canvas.current;
-    const ctx = el?.getContext("2d")!;
-    if (!el || !ctx) return;
+    const el = ref.current,
+      ctx = el.getContext("2d");
+    if (!ctx) return;
+    const shapes = symbols.map(points),
+      start = performance.now();
     let frame = 0,
-      px = 0,
-      py = 0,
-      tx = 0,
-      ty = 0;
+      x = 0,
+      y = 0;
     const move = (e: PointerEvent) => {
-      const box = el.getBoundingClientRect();
-      tx = (e.clientX - box.left) / box.width - 0.5;
-      ty = (e.clientY - box.top) / box.height - 0.5;
+      const b = el.getBoundingClientRect();
+      x = ((e.clientX - b.left) / b.width - 0.5) * 14;
+      y = ((e.clientY - b.top) / b.height - 0.5) * 14;
     };
     const reset = () => {
-      tx = ty = 0;
+      x = y = 0;
     };
-    const start = performance.now();
     function draw(now: number) {
-      const time = reduced ? 1.78 : (now - start) / 1000;
-      const cycle = time % 3.74;
-      const expanding = cycle < 1.87;
-      px += (tx - px) * 0.08;
-      py += (ty - py) * 0.08;
-      ctx.setTransform(2, 0, 0, 2, 360, 320);
-      ctx.clearRect(-180, -160, 360, 320);
+      const still =
+        reduced || document.documentElement.dataset.reduce === "true";
+      const time = still ? 0 : Math.max(0, now - start) / 1000,
+        phase = Math.floor(time / 4.6) % shapes.length;
+      ctx.setTransform(2, 0, 0, 2, 0, 0);
+      ctx.clearRect(0, 0, 360, 320);
       ctx.lineCap = "round";
-      for (const { x, y, r, seed, delay, angle } of particles) {
-        // A diagonal wave releases and gathers the grid, one row at a time.
-        const progress = smooth(clamp(((cycle % 1.87) - delay + 0.1) / 1.15));
-        const spread = expanding ? progress : 1 - progress;
-        const turbulence = Math.sin(Math.PI * spread);
-        const twist = turbulence * (0.38 * Math.sin(seed) + 0.56 * (1.2 - r));
-        const size = 52 + 73 * spread;
-        const depth =
-          1 +
-          0.17 * turbulence * Math.cos(seed + time * 5) +
-          0.12 * (px * x + py * y);
+      shapes[phase].forEach((a, i) => {
+        const b = shapes[(phase + 1) % shapes.length][i],
+          seed = i * 8.97;
+        const t = Math.min(
+            1,
+            Math.max(0, ((time % 4.6) - 3.15 - 0.23 * Math.sin(seed)) / 1.15),
+          ),
+          mix = t * t * (3 - 2 * t),
+          wave = Math.sin(mix * Math.PI);
         const u =
-          (size * r * Math.cos(angle + twist) +
-            turbulence * 15 * Math.sin(seed + time * 7)) *
-          depth;
+          a.x +
+          (b.x - a.x) * mix +
+          wave * 27 * Math.cos(seed) +
+          x * (a.y / 320);
         const v =
-          (size * r * Math.sin(angle + twist) +
-            turbulence * 15 * Math.cos(seed + time * 6)) *
-          depth;
-        const direction =
-          angle +
-          Math.PI / 2 +
-          0.32 * Math.sin(time * 3 + r * 4) +
-          4 * turbulence * Math.sin(seed);
-        const len = (0.44 + 3.7 * spread + 1.75 * turbulence) * depth;
-        const dx = len * Math.cos(direction),
-          dy = len * Math.sin(direction);
-        ctx.globalAlpha =
-          0.83 + 0.15 * Math.cos(seed + time * 4) - spread * 0.19;
-        ctx.strokeStyle = Math.sin(seed) > 0.2 ? "#91ffdf" : "#f1fffa";
-        ctx.lineWidth = (2.25 - 0.72 * spread) * depth;
+          a.y +
+          (b.y - a.y) * mix +
+          wave * 24 * Math.sin(seed) +
+          y * (a.x / 360) +
+          Math.sin(time * 1.65) * 4;
+        const angle =
+          a.angle + (b.angle - a.angle) * mix + wave * Math.sin(seed) * 3;
+        const size = a.size + (b.size - a.size) * mix;
+        const dx = Math.cos(angle) * size,
+          dy = Math.sin(angle) * size;
+        ctx.globalAlpha = 0.98 - 0.28 * wave;
+        ctx.strokeStyle = i % 8 === 0 ? "#72dfbc" : "#eafff9";
+        ctx.lineWidth = 3.3 - wave;
         ctx.beginPath();
         ctx.moveTo(u - dx, v - dy);
         ctx.lineTo(u + dx, v + dy);
         ctx.stroke();
-      }
-      if (!reduced) frame = requestAnimationFrame(draw);
+      });
+      if (!still) frame = requestAnimationFrame(draw);
     }
     draw(start);
     el.addEventListener("pointermove", move);
@@ -97,5 +127,5 @@ export function ParticleField() {
       el.removeEventListener("pointerleave", reset);
     };
   }, [reduced]);
-  return <canvas ref={canvas} width={720} height={640} aria-hidden="true" />;
+  return <canvas ref={ref} width={720} height={640} aria-hidden="true" />;
 }
