@@ -1,3 +1,4 @@
+import { protections } from "../app/laws.ts";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { fresh, topics, tips, letter } from "../app/topics.ts";
@@ -100,6 +101,24 @@ test("each situation, stage and role has distinct instructions and localised con
       for (const phase of [0, 1, 2])
         for (const role of availableRoles(t.key, i)) {
           const { steps, proof, caution } = protocol(t, i, phase, role);
+          const laws = protections(issue, phase, role);
+          assert.ok(
+            new Set(steps).size >= 5 && new Set(caution).size >= 4,
+            issue,
+          );
+          assert.ok(laws.length >= 3);
+          assert.notEqual(
+            laws[0].id,
+            protections(issue, (phase + 1) % 3, role)[0].id,
+          );
+          if (role > 1) assert.notDeepEqual(laws, protections(issue, phase, 1));
+          for (const law of laws) {
+            assert.equal(new URL(law.url).protocol, "https:");
+            assert.ok(
+              catalogs.every((d) => d[law.summary]),
+              law.summary,
+            );
+          }
           const key = JSON.stringify(steps);
           assert.ok(!seen.has(key), issue + " duplicate " + key);
           seen.add(key);

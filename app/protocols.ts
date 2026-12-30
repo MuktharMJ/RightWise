@@ -1,3 +1,4 @@
+import { practical, support, response } from "./practical.ts";
 import type { Topic } from "./topics.ts";
 type Plan = [string, string, string, string, string, string, string, string];
 // Each pair is the action sequence for now, preparation or follow-up.
@@ -603,16 +604,29 @@ export function protocol(t: Topic, i: number, phase: number, role: number) {
   const [first, second] = plan.slice(phase * 2, phase * 2 + 2);
   const focus = plan[7];
   const risk = plan[6];
-  const steps =
-    role === 0
-      ? [first, second]
-      : role === 1
-        ? [first, second, byRole[1][phase]]
-        : [context[issue][role - 2], byRole[role][phase]];
+
+  const detail = practical[issue];
+  const other = [0, 1, 2].filter((p) => p !== phase);
+  const helper = role === 2 || role === 3;
+  const extra = helper ? support[t.key][role - 2] : response[issue]?.[0];
+  const warning = helper ? support[t.key][role] : response[issue]?.[1];
+  const current =
+    role <= 1
+      ? [first, second, detail[phase]]
+      : [context[issue][role - 2], extra, byRole[role][phase]];
+  const steps = [
+    ...current,
+    ...other.map((p) => (role <= 1 ? detail[p] : byRole[role][p])),
+  ];
   const proof =
     role > 1 ? [focus, roleRecords[role]] : [focus, supporting[issue]];
-  const caution = [risk, ...(roleWarnings[role] ? [roleWarnings[role]] : [])];
-  return { issue, steps, proof, caution, first, second, focus };
+  const caution = [
+    ...(role > 1 ? [warning, roleWarnings[role]] : []),
+    detail[phase + 3],
+    risk,
+    ...other.map((p) => detail[p + 3]),
+  ];
+  return { issue, steps, proof, caution, first, second, focus, other, current };
 }
 export const criminalIssues = [
   "Arrest and custody",

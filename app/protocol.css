@@ -320,3 +320,74 @@ html[data-theme="dark"] .protocolActions a svg {
     font-size: 24px;
   }
 }
+
+.planGrid .advice {
+  padding: 0;
+  list-style: none;
+}
+.advice li {
+  position: relative;
+  padding: 12px 0;
+  padding-inline-start: 30px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.advice li + li {
+  border-top: 1px solid var(--line);
+}
+.advice li:before {
+  content: "✓";
+  position: absolute;
+  inset-inline-start: 0;
+  top: 15px;
+  background: #11765e;
+  color: white;
+  border-radius: 50%;
+  width: 19px;
+  text-align: center;
+  font: bold 13px/19px system-ui;
+}
+ul.advice li:before {
+  content: "×";
+  background: #b34436;
+}
+.advice span,
+.advice small {
+  display: block;
+  font-size: 0.9em;
+  opacity: 0.82;
+  font-weight: 400;
+}
+.advice small,
+.lawPanel > b {
+  font-weight: 700;
+  font-size: 13px;
+}
+.lawPanel {
+  grid-column: 1/-1;
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  padding: clamp(17px, 3vw, 28px);
+  overflow-wrap: anywhere;
+}
+.lawPanel article {
+  margin: 16px 0;
+  padding: 16px;
+  border-radius: 15px;
+  background: #20a37f10;
+}
+.lawPanel article a {
+  display: inline;
+  font-weight: 750;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  line-height: 1.55;
+}
+.lawPanel article p {
+  font-size: 16px;
+  line-height: 1.55;
+  margin: 6px 0 0;
+}
+.lawPanel details[open] summary svg {
+  transform: rotate(180deg);
+}

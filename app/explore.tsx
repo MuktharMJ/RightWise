@@ -1,4 +1,5 @@
 "use client";
+import { protections } from "./laws";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { useEffect, useState, useRef } from "react";
@@ -427,62 +428,107 @@ function Protocol({
   role: number;
 }) {
   const { tr, lang } = useLanguage();
-  const { steps, proof, caution, issue, first, second } = protocol(
-    topic,
-    index,
-    phase,
-    role,
-  );
+  const { steps, proof, caution, issue, first, second, other, current } =
+    protocol(topic, index, phase, role);
   const dialog = useRef<HTMLDialogElement>(null);
   const [done, D] = useState<Record<string, boolean>>({});
-  const tasks = [...new Set([...steps, ...proof])];
+  const tasks = [...new Set([...current, ...proof])];
   const key = (s: string) => phase + "-" + role + "-" + s;
   const count = tasks.filter((s) => done[key(s)]).length;
+
+  const [english, setEnglish] = useState(false);
+  const show = (s: string) => (english ? s : tr(s));
+  const laws = protections(issue, phase, role);
+  const visible = role === 1 ? 1 : 2;
+  const lawCard = ({
+    id,
+    title,
+    url,
+    section,
+    summary,
+  }: (typeof laws)[number]) => (
+    <article key={id}>
+      <a href={url} target="_blank" rel="noreferrer">
+        {title} · {section} <ExternalLink size={15} />
+      </a>
+      <p>{show(summary)}</p>
+    </article>
+  );
+  const items = (list: string[], avoid = false) =>
+    list.map((x, i) => {
+      const stage = other[i - list.length + 2];
+      const [headline, ...rest] = show(x).split(/(?<=[.!?।])\s+/u);
+      return (
+        <li key={x}>
+          {stage !== undefined && <small>{tr(phases[stage])}</small>}
+          {avoid && role > 1 && i === 2 && (
+            <small>{tr("For the person affected")}</small>
+          )}
+          {headline}
+          {rest.length > 0 && <span>{rest.join(" ")}</span>}
+        </li>
+      );
+    });
   return (
     <>
       <QuickActions
-        text={[issue, roles[role], ...steps, "What to avoid", ...caution]
+        text={[
+          issue,
+          roles[role],
+          phases[phase],
+          ...current,
+          "What to avoid",
+          ...caution.slice(0, -2),
+          ...laws.slice(0, visible).map((l) => l.summary),
+        ]
           .map(tr)
           .join(". ")}
       />
+      {lang !== "en" && (
+        <button className="more" onClick={() => setEnglish(!english)}>
+          {tr(english ? "Show translation" : "Show English")}
+        </button>
+      )}
       {role !== 1 && (
         <p className="callout">
           <b>{tr("For the person affected")} · </b>
-          {tr(first)} {tr(second)}
+          {show(first)} {show(second)}
         </p>
       )}
       <div className="planGrid" key={phase + "-" + role}>
         <section>
           <h2>
             <CheckCircle2 />
-            {tr("Steps to take")}
+            {tr("Do’s")}
           </h2>
-          <ol>
-            {steps.map((x) => (
-              <li key={x}>{tr(x)}</li>
-            ))}
-          </ol>
+          <ol className="advice">{items(steps)}</ol>
           <h3>{tr("What to gather")}</h3>
           <ul>
             {proof.map((x) => (
-              <li key={x}>{tr(x)}</li>
+              <li key={x}>{show(x)}</li>
             ))}
           </ul>
         </section>
         <section>
           <h2>
             <AlertTriangle />
-            {tr("What to avoid")}
+            {tr("Don’ts")}
           </h2>
-          <ul>
-            {caution.map((x) => (
-              <li key={x}>{tr(x)}</li>
-            ))}
-          </ul>
+          <ul className="advice">{items(caution, true)}</ul>
+        </section>
+        <div className="lawPanel">
+          <h2>{tr("Laws and protections")}</h2>
+          <b>
+            {tr(roles[role])} · {tr(phases[phase])}
+          </b>
+          {laws.slice(0, visible).map(lawCard)}
           <details>
             <summary>
-              {tr("Official references")} <ChevronDown size={18} />
+              {tr("Related provisions")} ({laws.length - visible}){" "}
+              <ChevronDown size={18} />
             </summary>
+            {laws.slice(visible).map(lawCard)}
+            <h3>{tr("Official references")}</h3>
             {references(topic, index).map(([name, url]) => (
               <a
                 key={url}
@@ -500,7 +546,7 @@ function Protocol({
               )}
             </p>
           </details>
-        </section>
+        </div>
       </div>
       <p className="caption">
         {tr(
