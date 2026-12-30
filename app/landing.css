@@ -890,23 +890,6 @@ html[data-reduce="true"]:has(.landingMain) {
 .imageWell video {
   position: absolute;
 }
-.filmButton {
-  display: grid;
-  place-items: center;
-  width: 42px;
-  height: 42px;
-  color: #102e34;
-  background: #fafbf8;
-  border: 1px solid #12333340;
-  border-radius: 50%;
-  z-index: 4;
-}
-.cover > .filmButton,
-.studyVideo > .filmButton {
-  position: absolute;
-  bottom: 20px;
-  right: 20px;
-}
 .story {
   align-items: start;
   grid-template-columns: 1.12fr 1fr;
@@ -1153,11 +1136,5 @@ html[data-reduce="true"]:has(.landingMain) {
   }
   .featureClip {
     width: 54%;
-  }
-  .cover > .filmButton {
-    bottom: 10px;
-    right: 8px;
-    width: 32px;
-    height: 32px;
   }
 }

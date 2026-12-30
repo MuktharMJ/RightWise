@@ -15,8 +15,6 @@ import {
   ArrowLeft,
   ArrowUpRight,
   Check,
-  Play,
-  Pause,
   Scale,
 } from "lucide-react";
 import { topics, type Topic } from "./topics";
@@ -73,15 +71,7 @@ function Reveal({ children, still }: { children: ReactNode; still: boolean }) {
     </motion.div>
   );
 }
-function Example({
-  still,
-  paused,
-  toggle,
-}: {
-  still: boolean;
-  paused: boolean;
-  toggle: () => void;
-}) {
+function Example({ still }: { still: boolean }) {
   const [demo, setDemo] = useState(false);
   const { tr } = useLanguage();
   const [role, select] = useState(1),
@@ -134,8 +124,7 @@ function Example({
       {!demo ? (
         <Reveal still={still}>
           <div className="studyVideo">
-            <Film name="shop" paused={paused} />
-            <Playback paused={paused} toggle={toggle} />
+            <Film name="shop" paused={still} />
             <motion.div
               className="overlapPrint"
               initial={
@@ -146,7 +135,7 @@ function Example({
               transition={{ type: "spring", stiffness: 130, damping: 16 }}
             >
               <Link href="/explore/shop/0" className="printCard">
-                <Film name="cases" paused={paused} />
+                <Film name="cases" paused={still} />
                 <span>{tr(topic.title)}</span>
               </Link>
             </motion.div>
@@ -313,20 +302,8 @@ function Film({ name, paused }: { name: string; paused: boolean }) {
       preload="none"
       aria-hidden="true"
       poster={"/reels/" + name + ".webp"}
-      src={"/reels/" + name + ".mp4"}
+      src={paused ? undefined : "/reels/" + name + ".mp4"}
     />
-  );
-}
-function Playback({ paused, toggle }: { paused: boolean; toggle: () => void }) {
-  const { tr } = useLanguage();
-  return (
-    <button
-      className="filmButton"
-      onClick={toggle}
-      aria-label={tr(paused ? "Continue" : "Pause")}
-    >
-      {paused ? <Play size={17} /> : <Pause size={17} />}
-    </button>
   );
 }
 const reels = [
@@ -336,15 +313,7 @@ const reels = [
   ["vault", "Evidence vault", "shield"],
   ["explore", "Explore rights", "bank"],
 ] as const;
-function Showcase({
-  still,
-  paused,
-  toggle,
-}: {
-  still: boolean;
-  paused: boolean;
-  toggle: () => void;
-}) {
+function Showcase({ still }: { still: boolean }) {
   const { tr } = useLanguage();
   const section = useRef<HTMLElement>(null),
     track = useRef<HTMLDivElement>(null);
@@ -435,7 +404,6 @@ function Showcase({
             <button aria-label={tr("Previous")} onClick={() => move(-1)}>
               <ArrowLeft />
             </button>
-            <Playback paused={paused} toggle={toggle} />
             <button aria-label={tr("Next")} onClick={() => move(1)}>
               <ArrowRight />
             </button>
@@ -445,10 +413,10 @@ function Showcase({
           {reels.map(([key, title, scene], i) => (
             <Link key={key} href={"/" + key} className="filmGroup">
               <div className="featurePhoto">
-                <Film name={scene} paused={paused} />
+                <Film name={scene} paused={still} />
               </div>
               <div className="featureClip">
-                <Film name={key} paused={paused} />
+                <Film name={key} paused={still} />
               </div>
               <span className="filmTag">
                 <img
@@ -479,6 +447,105 @@ function Showcase({
     </section>
   );
 }
+// Ease wheel input without queuing an entire page of momentum after a fast flick.
+function useLandingScroll(still: boolean) {
+  useEffect(() => {
+    if (still) return;
+    let frame = 0,
+      target = 0,
+      position = 0,
+      last = 0,
+      previous = 0;
+    function cancel() {
+      cancelAnimationFrame(frame);
+      frame = 0;
+    }
+    function tick(now: number) {
+      if (Math.abs(window.scrollY - previous) > 2) {
+        cancel();
+        return;
+      }
+      const elapsed = Math.max(1, Math.min(48, now - last));
+      last = now;
+      const done = Math.abs(target - position) < 0.75;
+      position = done
+        ? target
+        : position + (target - position) * (1 - Math.exp(-elapsed / 78));
+      window.scrollTo({ top: position, behavior: "instant" });
+      previous = window.scrollY;
+      frame = done ? 0 : requestAnimationFrame(tick);
+    }
+    function wheel(event: WheelEvent) {
+      const { deltaX, deltaY } = event;
+      if (
+        !event.cancelable ||
+        event.defaultPrevented ||
+        event.ctrlKey ||
+        event.metaKey ||
+        event.shiftKey ||
+        Math.abs(deltaY) <= Math.abs(deltaX)
+      )
+        return;
+      // Leave menus, dialogs and any nested vertical scroller in control.
+      for (const el of event.composedPath()) {
+        if (el === document.body) break;
+        if (
+          el instanceof HTMLElement &&
+          (el.matches("select,textarea,dialog,[role=dialog]") ||
+            (el.scrollHeight > el.clientHeight &&
+              /auto|scroll/.test(getComputedStyle(el).overflowY)))
+        )
+          return;
+      }
+      const y = window.scrollY,
+        max = document.documentElement.scrollHeight - window.innerHeight;
+      if (max <= 0) return;
+      const delta =
+        deltaY *
+        (event.deltaMode === 1
+          ? 18
+          : event.deltaMode === 2
+            ? window.innerHeight
+            : 1);
+      if (
+        !frame ||
+        Math.abs(y - previous) > 2 ||
+        (target - position) * delta < 0
+      ) {
+        cancel();
+        position = target = previous = y;
+        last = performance.now();
+      }
+      const limit = Math.min(320, window.innerHeight * 0.36);
+      target = Math.max(
+        0,
+        Math.min(
+          max,
+          Math.max(y - limit, Math.min(y + limit, target + delta * 0.68)),
+        ),
+      );
+      event.preventDefault();
+      if (!frame) frame = requestAnimationFrame(tick);
+    }
+    window.addEventListener("wheel", wheel, { passive: false });
+    const interrupts = [
+      "keydown",
+      "pointerdown",
+      "touchstart",
+      "hashchange",
+      "blur",
+    ];
+    interrupts.forEach((name) => window.addEventListener(name, cancel, true));
+    return () => {
+      cancel();
+      window.removeEventListener("wheel", wheel);
+      interrupts.forEach((name) =>
+        window.removeEventListener(name, cancel, true),
+      );
+    };
+  }, [still]);
+}
+
 export default function Landing({ reduce }: { reduce: boolean }) {
   const { tr } = useLanguage(),
     ref = useRef<HTMLElement>(null);
@@ -488,17 +555,11 @@ export default function Landing({ reduce }: { reduce: boolean }) {
     target: ref,
     offset: ["start start", "end start"],
   });
-  const [stop, setStop] = useState<boolean | null>(null);
-  const playback = {
-    still,
-    paused: stop ?? still,
-    toggle: () => setStop(!(stop ?? still)),
-  };
+  useLandingScroll(still);
   const shrink = useTransform(scrollYProgress, [0, 0.9], [1, 0.88]);
   return (
     <div className={still ? "welcomePage" : "welcomePage moving"}>
       <section className="cover" ref={ref}>
-        <Playback paused={playback.paused} toggle={playback.toggle} />
         <div className="coverPaper">
           <svg className="watermark" viewBox="0 0 100 100" aria-hidden="true">
             <path d="M50 0Q52 48 100 50Q52 52 50 100Q48 52 0 50Q48 48 50 0Z" />
@@ -530,7 +591,7 @@ export default function Landing({ reduce }: { reduce: boolean }) {
             index={i}
             topic={topics.find((t) => t.key === key)}
             progress={scrollYProgress}
-            still={playback.paused}
+            still={still}
           />
         ))}
         <a
@@ -541,8 +602,8 @@ export default function Landing({ reduce }: { reduce: boolean }) {
           <ArrowDown />
         </a>
       </section>
-      <Example {...playback} />
-      <Showcase {...playback} />
+      <Example still={still} />
+      <Showcase still={still} />
       <div className="paperBand">
         <Reveal still={still}>
           <TopicRail still={still} />

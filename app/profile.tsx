@@ -38,19 +38,28 @@ const defaults = {
   large: false,
 };
 type Prefs = typeof defaults;
+// Motion is a device preference and also applies to the signed-out landing page.
+const motionKey = "rightwise:v1:reduce-motion";
 export function usePreferences(bucket: string) {
   const [state, set] = useState({ bucket: "", prefs: defaults });
   const prefs = state.bucket === bucket ? state.prefs : defaults;
   useEffect(() => {
     try {
+      const stored = JSON.parse(
+        localStorage.getItem(bucket + ":prefs") || "{}",
+      );
+      const motion = localStorage.getItem(motionKey);
       set({
         bucket,
         prefs: {
           ...defaults,
-          ...JSON.parse(localStorage.getItem(bucket + ":prefs") || "{}"),
+          ...stored,
+          reduce: motion === null ? !!stored?.reduce : motion === "true",
         },
       });
-    } catch {}
+    } catch {
+      set({ bucket, prefs: defaults });
+    }
   }, [bucket]);
   useEffect(() => {
     document.documentElement.dataset.reduce = String(prefs.reduce);
@@ -59,9 +68,11 @@ export function usePreferences(bucket: string) {
   function change(patch: Partial<Prefs>) {
     const next = { ...prefs, ...patch };
     localStorage.setItem(bucket + ":prefs", JSON.stringify(next));
+    if (patch.reduce !== undefined)
+      localStorage.setItem(motionKey, String(next.reduce));
     set({ bucket, prefs: next });
   }
-  return [prefs, change] as const;
+  return [prefs, change, state.bucket === bucket] as const;
 }
 type Props = { user: User | null; prefs: Prefs; logout: () => void };
 function Avatar({ user, prefs }: Pick<Props, "user" | "prefs">) {

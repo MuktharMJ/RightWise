@@ -794,7 +794,7 @@ export default function Site() {
     if (title) document.title = tr(title) + " | RightWise";
     else if (!section) document.title = "RightWise — " + tr("Explore rights");
   }, [path, tr, section]);
-  const [prefs, changePrefs] = usePreferences(bucket);
+  const [prefs, changePrefs, preferencesReady] = usePreferences(bucket);
   const profile = (
     <ProfilePage
       prefs={prefs}
@@ -824,7 +824,7 @@ export default function Site() {
   }, [ready, user, path, authRoute, router]);
   const page =
     path === "/" ? (
-      <Landing reduce={prefs.reduce} />
+      <Landing reduce={!preferencesReady || prefs.reduce} />
     ) : section === "resources" ? (
       <Resources />
     ) : section === "explore" ? (
