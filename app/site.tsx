@@ -41,7 +41,7 @@ import { Workspace, Tools, Explore, routes } from "./tools";
 import "./tools.css";
 import { ParticleField } from "./field";
 import { Footer } from "./brand";
-import Hero from "./hero";
+import Landing from "./landing";
 import { Attachments } from "./attachments";
 import { saveAttachments } from "./vault";
 import { topics, tips, letter, fresh, type Topic, type Case } from "./topics";
@@ -106,63 +106,6 @@ function Intro({
       <h1>{tr(title)}</h1>
       {desc && <p>{tr(desc)}</p>}
     </div>
-  );
-}
-function Home() {
-  const { tr, lang } = useLanguage();
-  return (
-    <>
-      <section className="hero">
-        <motion.div
-          className="copy"
-          initial={{ opacity: 0.35, y: 14 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.48 }}
-        >
-          <div className="tag">
-            <span className="flag" /> {tr("Made for India")}{" "}
-          </div>
-          <h1>
-            {tr("Know your rights.")} <br />
-            {tr("Find your")} <em>{tr("next step.")}</em>
-          </h1>
-          <p>
-            {tr(
-              "Explore everyday legal rights, get step-by-step guidance and prepare a response with confidence.",
-            )}{" "}
-          </p>
-          <div className="buttons">
-            <Link className="btn" href="/help">
-              {tr("Get guidance")} <ArrowRight />
-            </Link>
-            <Link className="btn light" href="/ask">
-              <MessageCircle /> {tr("Ask RightWise")}{" "}
-            </Link>
-          </div>
-        </motion.div>
-        <Hero />
-      </section>
-      <section className="browse">
-        <div className="line">
-          <h2>{tr("Explore by topic")}</h2>
-          <Link className="more" href="/explore">
-            {tr("View all guides")} <ArrowRight />
-          </Link>
-        </div>
-        <TopicGrid />
-      </section>
-      <Tools home />
-      <section className="wide">
-        <img src="/paper.webp" alt="" />
-        <div>
-          <h2>{tr("Already have a case?")}</h2>
-          <p>{tr("Pick up a draft or review your saved checklist.")}</p>
-        </div>
-        <Link className="btn light" href="/cases">
-          {tr("My cases")} <ArrowRight />
-        </Link>
-      </section>
-    </>
   );
 }
 function Library({ help }: { help: boolean }) {
@@ -881,7 +824,7 @@ export default function Site() {
   }, [ready, user, path, authRoute, router]);
   const page =
     path === "/" ? (
-      <Home />
+      <Landing reduce={prefs.reduce} />
     ) : section === "resources" ? (
       <Resources />
     ) : section === "explore" ? (
@@ -1053,10 +996,18 @@ export default function Site() {
     );
   return (
     <MotionConfig reducedMotion={prefs.reduce ? "always" : "user"}>
-      <header>
+      <header className={path === "/" ? "landingHead" : undefined}>
         <Logo dashboard={!!user} />
         <nav className={open ? "open" : ""}>
-          {nav.map(([url, name, Icon]) => (
+          {(path === "/"
+            ? ([
+                ["/#how", "How it works", Compass],
+                ["/#topics", "Topics", BookOpen],
+                ["/#features", "Tools", FolderOpen],
+                ["/emergency", "Emergency", LifeBuoy],
+              ] as const)
+            : nav
+          ).map(([url, name, Icon]) => (
             <Link
               key={url}
               className={path.startsWith(url) ? "active" : ""}
@@ -1112,6 +1063,7 @@ export default function Site() {
         </button>
       )}
       <motion.main
+        className={path === "/" ? "landingMain" : undefined}
         key={section === "login" || section === "signup" ? "auth" : path}
         initial={{ opacity: 0.4, y: 9 }}
         animate={{ opacity: 1, y: 0 }}
