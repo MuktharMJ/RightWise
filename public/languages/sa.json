@@ -1455,5 +1455,12 @@
   "Dashboard": "ड्याश्बोर्ड्",
   "Welcome": "स्वागतम।",
   "Choose a tool to get started.": "आरम्भार्थं एकं साधनं चिनोतु।",
-  "Google sign-in is a preview. Please use email to log in.": "गूगल् - सैन् - इन् इति पूर्वावलोकनम् अस्ति। कृपया प्रवेशार्थं ईमेल् इत्यस्य उपयोगं करोतु।"
+  "Google sign-in is a preview. Please use email to log in.": "गूगल् - सैन् - इन् इति पूर्वावलोकनम् अस्ति। कृपया प्रवेशार्थं ईमेल् इत्यस्य उपयोगं करोतु।",
+  "Translate document": "दस्तावेजं अनुवादयतु।",
+  "This sends the English document text to the server for translation. Remove private details first.": "एतेन आङ्ग्ल - दस्तावेजयुक्तं अनुवादार्थं सर्वर् - प्रति प्रेष्यते। प्रथमं निजीविवरणानि निष्कासयतु।",
+  "Translated document": "अनुवादितः दस्तावेजः",
+  "Some passages could not be translated reliably. They appear in the original language.": "केचन खण्डाः विश्वसनीयतया अनुवादयितुं न शक्यन्ते स्म। तानि मूलभाषायां दृश्यन्ते।",
+  "Cancel translation": "अनुवादं निरस्तं करोतु",
+  "Show original": "मूलम् दर्शय।",
+  "Translate again": "पुनः अनुवादयतु।"
 }

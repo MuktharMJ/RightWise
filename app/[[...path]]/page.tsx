@@ -1,10 +1,14 @@
+import { isPublic, loginRoute } from "../access";
+import { cookies } from "next/headers";
+import { redirect } from "next/navigation";
+import { sessionUser } from "../sessions";
 import { origin, pages } from "../seo";
 import type { Metadata } from "next";
 type Props = { params: Promise<{ path?: string[] }> };
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const path = "/" + ((await params).path || []).join("/");
   const page = pages[path];
-  if (!page)
+  if (!page || !isPublic(path))
     return {
       title: "RightWise workspace",
       robots: { index: false, follow: false },
@@ -41,7 +45,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   };
 }
 export default async function Page({ params }: Props) {
-  if ((await params).path?.length) return null;
+  const path = "/" + ((await params).path || []).join("/");
+  if (
+    !isPublic(path) &&
+    !sessionUser((await cookies()).get("rwSession")?.value)
+  )
+    redirect(loginRoute(path));
+  if (path !== "/") return null;
   const schema = {
     "@context": "https://schema.org",
     "@type": "WebSite",

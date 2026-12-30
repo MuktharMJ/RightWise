@@ -1455,5 +1455,12 @@
   "Dashboard": "ଡ୍ଯ଼ାସବୋର୍ଡ",
   "Welcome": "ସ୍ୱାଗତ।",
   "Choose a tool to get started.": "ଆରମ୍ଭ କରିବା ପାଇଁ ଏକ ଉପକରଣ ବାଛନ୍ତୁ।",
-  "Google sign-in is a preview. Please use email to log in.": "ଗୁଗୁଲ୍ ସାଇନ୍ - ଇନ୍ ହେଉଛି ଏକ ପୂର୍ବରୂପ। ଦଯ଼ାକରି ଲଗ୍ଇନ୍ କରିବା ପାଇଁ ଇମେଲ୍ ବ୍ଯ଼ବହାର କରନ୍ତୁ।"
+  "Google sign-in is a preview. Please use email to log in.": "ଗୁଗୁଲ୍ ସାଇନ୍ - ଇନ୍ ହେଉଛି ଏକ ପୂର୍ବରୂପ। ଦଯ଼ାକରି ଲଗ୍ଇନ୍ କରିବା ପାଇଁ ଇମେଲ୍ ବ୍ଯ଼ବହାର କରନ୍ତୁ।",
+  "Translate document": "ଦସ୍ତାବିଜକୁ ଅନୁବାଦ କରନ୍ତୁ",
+  "This sends the English document text to the server for translation. Remove private details first.": "ଏହା ଇଂରାଜୀ ଡକ୍ଯ଼ୁମେଣ୍ଟ ପାଠ୍ଯ଼କୁ ଅନୁବାଦ ପାଇଁ ସର୍ଭରକୁ ପଠାଇଥାଏ। ପ୍ରଥମେ ବ୍ଯ଼କ୍ତିଗତ ବିବରଣୀ ଅପସାରଣ କରନ୍ତୁ।",
+  "Translated document": "ଅନୁବାଦିତ ଦସ୍ତାବିଜ",
+  "Some passages could not be translated reliably. They appear in the original language.": "କେତେକ ଅଂଶକୁ ବିଶ୍ୱସନୀଯ଼ ଭାବେ ଅନୁବାଦ କରାଯାଇପାରିଲା ନାହିଁ। ସେଗୁଡ଼ିକ ମୂଳ ଭାଷାରେ ଦେଖାଯାଏ।",
+  "Cancel translation": "ଅନୁବାଦ ବାତିଲ କରନ୍ତୁ",
+  "Show original": "ମୂଳ ଦର୍ଶାନ୍ତୁ",
+  "Translate again": "ପୁନର୍ବାର ଅନୁବାଦ କରନ୍ତୁ"
 }

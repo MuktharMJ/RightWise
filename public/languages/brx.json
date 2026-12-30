@@ -1455,5 +1455,12 @@
   "Dashboard": "डैशबोर्ड।",
   "Welcome": "हामलाय।",
   "Choose a tool to get started.": "जागायजेननो थाखाय मोनसे आगजु सायख '।",
-  "Google sign-in is a preview. Please use email to log in.": "गुगोल साइन - इनआ मोनसे प्रीव्यू। अन्नानै लग इन खालामनो थाखाय इमेल बाहाय।"
+  "Google sign-in is a preview. Please use email to log in.": "गुगोल साइन - इनआ मोनसे प्रीव्यू। अन्नानै लग इन खालामनो थाखाय इमेल बाहाय।",
+  "Translate document": "दलिलखौ राव दानस्लायनाय।",
+  "This sends the English document text to the server for translation. Remove private details first.": "बेयो राव दानस्लायनो थाखाय सार्भारनो इंराजि खाख्रिनि लिरबिदांखौ दैथायहरो। गिबियाव गावारि फोरमायथिफोरखौ बोखार।",
+  "Translated document": "राव दानस्लायनाय खाख्रि।",
+  "Some passages could not be translated reliably. They appear in the original language.": "माखासे खोनदोफोरखौ फोथायजाथावै राव दानस्लायनो हायाखैमोन। बेफोरो गुबै रावावनो नुजायो।",
+  "Cancel translation": "राव दानस्लायनायखौ बोखार।",
+  "Show original": "गुबैखौ दिन्थि।",
+  "Translate again": "आरोबाव राव दानस्लायनाय।"
 }

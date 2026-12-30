@@ -1455,5 +1455,12 @@
   "Dashboard": "ڈیش بورڈ",
   "Welcome": "خوش آئند",
   "Choose a tool to get started.": "شروع کرنے کے لیے ایک ٹول منتخب کریں ۔",
-  "Google sign-in is a preview. Please use email to log in.": "گوگل سائن ان ایک پیش نظارہ ہے ۔ براہ کرم لاگ ان کرنے کے لیے ای میل استعمال کریں ۔"
+  "Google sign-in is a preview. Please use email to log in.": "گوگل سائن ان ایک پیش نظارہ ہے ۔ براہ کرم لاگ ان کرنے کے لیے ای میل استعمال کریں ۔",
+  "Translate document": "دستاویز کا ترجمہ کریں",
+  "This sends the English document text to the server for translation. Remove private details first.": "یہ انگریزی دستاویز کا متن ترجمہ کے لیے سرور کو بھیجتا ہے ۔ پہلے نجی تفصیلات ہٹا دیں ۔",
+  "Translated document": "ترجمہ شدہ دستاویز",
+  "Some passages could not be translated reliably. They appear in the original language.": "کچھ حصوں کا قابل اعتماد ترجمہ نہیں کیا جا سکا ۔ وہ اصل زبان میں ظاہر ہوتے ہیں ۔",
+  "Cancel translation": "ترجمہ منسوخ کریں",
+  "Show original": "اصل دکھائیں",
+  "Translate again": "دوبارہ ترجمہ کریں"
 }

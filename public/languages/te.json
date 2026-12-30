@@ -1455,5 +1455,12 @@
   "Dashboard": "డాష్బోర్డ్",
   "Welcome": "స్వాగతం",
   "Choose a tool to get started.": "ప్రారంభించడానికి ఒక సాధనాన్ని ఎంచుకోండి.",
-  "Google sign-in is a preview. Please use email to log in.": "గూగుల్ సైన్ - ఇన్ అనేది ఒక ప్రివ్యూ. దయచేసి లాగిన్ అవ్వడానికి ఇమెయిల్ను ఉపయోగించండి."
+  "Google sign-in is a preview. Please use email to log in.": "గూగుల్ సైన్ - ఇన్ అనేది ఒక ప్రివ్యూ. దయచేసి లాగిన్ అవ్వడానికి ఇమెయిల్ను ఉపయోగించండి.",
+  "Translate document": "పత్రాన్ని అనువదించండి",
+  "This sends the English document text to the server for translation. Remove private details first.": "ఇది అనువాదం కోసం ఆంగ్ల పత్ర పాఠాన్ని సర్వర్కు పంపుతుంది. మొదట వ్యక్తిగత వివరాలను తొలగించండి.",
+  "Translated document": "అనువదించబడిన పత్రం",
+  "Some passages could not be translated reliably. They appear in the original language.": "కొన్ని భాగాలు విశ్వసనీయంగా అనువదించబడలేదు. అవి అసలు భాషలో కనిపిస్తాయి.",
+  "Cancel translation": "అనువాదం రద్దు చేయండి",
+  "Show original": "అసలు చూపించు",
+  "Translate again": "మళ్ళీ అనువాదం చేయండి"
 }

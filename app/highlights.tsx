@@ -4,9 +4,13 @@ import { CalendarDays, IndianRupee, ListChecks, Languages } from "lucide-react";
 import { useState } from "react";
 
 export function Highlights({
+  initial,
+  controlled,
   lines,
   summary,
 }: {
+  initial?: Map<string, string>;
+  controlled?: boolean;
   lines: string[];
   summary: string;
 }) {
@@ -14,7 +18,7 @@ export function Highlights({
   const [expanded, set] = useState<number[]>([]),
     [busy, B] = useState(false),
     [failed, F] = useState(false),
-    [translations, T] = useState<Map<string, string>>(new Map()),
+    [translations, T] = useState<Map<string, string>>(initial ?? new Map()),
     [original, O] = useState(false);
   const rules = patterns(tr);
   const mark = new RegExp(
@@ -68,7 +72,7 @@ export function Highlights({
   return (
     <div className="highlights">
       <p>{tr("Keyword matches from the original. These may miss details.")}</p>
-      {lang !== "en" && pending.length > 0 && (
+      {!controlled && lang !== "en" && pending.length > 0 && (
         <>
           <button className="more" disabled={busy} onClick={translate}>
             <Languages size={18} />
@@ -86,7 +90,7 @@ export function Highlights({
           {tr("Translation unavailable. Showing the original wording.")}
         </p>
       )}
-      {translations.size > 0 && (
+      {!controlled && translations.size > 0 && (
         <>
           <button className="more" onClick={() => O(!original)}>
             {tr(original ? "Show translation" : "Original wording")}

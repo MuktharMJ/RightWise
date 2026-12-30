@@ -1,11 +1,12 @@
 "use client";
+import { isPublic, loginRoute, destination } from "./access";
 import { useLanguage } from "./language";
 import { LanguageMenu } from "./language";
 import { plans, references } from "./protocols";
 import { ProfileMenu, ProfilePage, usePreferences, Reminders } from "./profile";
 import ThemeToggle from "./theme";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState, FormEvent } from "react";
 import { motion, MotionConfig } from "framer-motion";
 import {
@@ -288,6 +289,7 @@ function Resources() {
 }
 function Auth({ signup, done }: { signup: boolean; done: (u: User) => void }) {
   const { tr, lang } = useLanguage();
+  const query = useSearchParams().toString();
   const [show, S] = useState(false),
     [error, E] = useState(""),
     [busy, B] = useState(false);
@@ -415,7 +417,10 @@ function Auth({ signup, done }: { signup: boolean; done: (u: User) => void }) {
         </button>
         <p>
           {signup ? tr("Already registered?") : tr("New to RightWise?")}{" "}
-          <Link className="more" href={signup ? "/login" : "/signup"}>
+          <Link
+            className="more"
+            href={(signup ? "/login" : "/signup") + (query ? "?" + query : "")}
+          >
             {signup ? tr("Log in") : tr("Sign up")}
           </Link>
         </p>
@@ -762,7 +767,7 @@ export default function Site() {
   useEffect(() => {
     fetch("/api/account")
       .then((r) => r.json())
-      .then((u) => U(u))
+      .then((u) => U(u?.id ? u : null))
       .catch(() => N(tr("Account service unavailable. Using guest mode.")))
       .finally(() => R(true));
   }, []);
@@ -870,9 +875,10 @@ export default function Site() {
   const authRoute = section === "login" || section === "signup";
   useEffect(() => {
     if (!ready) return;
-    if (authRoute && user) router.replace("/dashboard");
-    if (!user && section === "dashboard") router.replace("/login");
-  }, [ready, user, section, authRoute, router]);
+    if (authRoute && user)
+      window.location.replace(destination(location.search));
+    if (!user && !isPublic(path)) router.replace(loginRoute(path));
+  }, [ready, user, path, authRoute, router]);
   const page =
     path === "/" ? (
       <Home />
@@ -1031,7 +1037,8 @@ export default function Site() {
     ) : (
       missing
     );
-  if (authRoute || (!user && ["account", "dashboard"].includes(section)))
+  if (!isPublic(path) && !user) return null;
+  if (authRoute)
     return (
       <main className="authOnly">
         <div className="authTop">
@@ -1041,7 +1048,7 @@ export default function Site() {
             {tr("Back to home")}
           </Link>
         </div>
-        {ready && !user && section !== "dashboard" ? page : null}
+        {ready && !user ? page : null}
       </main>
     );
   return (
@@ -1079,13 +1086,15 @@ export default function Site() {
           <Link className="btn" href={user ? "/help" : "/signup"}>
             {user ? tr("New case") : tr("Get started")} <ArrowUpRight />
           </Link>
-          <ProfileMenu
-            prefs={prefs}
-            key={path}
-            user={user}
-            logout={logout}
-            closeNav={() => O(false)}
-          />
+          {user && (
+            <ProfileMenu
+              prefs={prefs}
+              key={path}
+              user={user}
+              logout={logout}
+              closeNav={() => O(false)}
+            />
+          )}
           <button
             aria-expanded={open}
             aria-label={tr("Menu")}

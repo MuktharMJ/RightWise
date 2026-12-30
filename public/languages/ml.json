@@ -1455,5 +1455,12 @@
   "Dashboard": "ഡാഷ്ബോർഡ്",
   "Welcome": "സ്വാഗതം",
   "Choose a tool to get started.": "ആരംഭിക്കുന്നതിന് ഒരു ഉപകരണം തിരഞ്ഞെടുക്കുക.",
-  "Google sign-in is a preview. Please use email to log in.": "ഗൂഗിൾ സൈൻ - ഇൻ ഒരു പ്രിവ്യൂ ആണ്. ലോഗിൻ ചെയ്യാൻ ദയവായി ഇമെയിൽ ഉപയോഗിക്കുക."
+  "Google sign-in is a preview. Please use email to log in.": "ഗൂഗിൾ സൈൻ - ഇൻ ഒരു പ്രിവ്യൂ ആണ്. ലോഗിൻ ചെയ്യാൻ ദയവായി ഇമെയിൽ ഉപയോഗിക്കുക.",
+  "Translate document": "രേഖ വിവർത്തനം ചെയ്യുക",
+  "This sends the English document text to the server for translation. Remove private details first.": "ഇത് ഇംഗ്ലീഷ് ഡോക്യുമെൻ്റ് ടെക്സ്റ്റ് വിവർത്തനത്തിനായി സെർവറിലേക്ക് അയയ്ക്കുന്നു. ആദ്യം സ്വകാര്യ വിശദാംശങ്ങൾ നീക്കം ചെയ്യുക.",
+  "Translated document": "വിവർത്തനം ചെയ്ത രേഖ",
+  "Some passages could not be translated reliably. They appear in the original language.": "ചില ഭാഗങ്ങൾ വിശ്വസനീയമായി വിവർത്തനം ചെയ്യാൻ കഴിഞ്ഞില്ല. അവ യഥാർത്ഥ ഭാഷയിലാണ് പ്രത്യക്ഷപ്പെടുന്നത്.",
+  "Cancel translation": "വിവർത്തനം റദ്ദാക്കുക",
+  "Show original": "യഥാർത്ഥ ചിത്രം കാണിക്കുക",
+  "Translate again": "വീണ്ടും വിവർത്തനം ചെയ്യുക"
 }

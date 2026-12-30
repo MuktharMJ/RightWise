@@ -76,3 +76,17 @@ export function preservesNumbers(source: string, result: string) {
     (v.match(/\p{N}+(?:[.,:/-]\p{N}+)*/gu) || []).sort().join("|");
   return Boolean(result?.trim()) && numbers(source) === numbers(result);
 }
+
+export function documentParts(text: string) {
+  return text.split(/(\r?\n+|(?<=[.!?])[^\S\n]+|[•▪])/u).flatMap((part) => {
+    const result: string[] = [];
+    while (part.length > 240) {
+      const boundary = part.lastIndexOf(" ", 240);
+      const cut = boundary > 100 ? boundary : 240;
+      result.push(part.slice(0, cut));
+      part = part.slice(cut);
+    }
+    result.push(part);
+    return result;
+  });
+}

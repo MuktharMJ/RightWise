@@ -1455,5 +1455,12 @@
   "Dashboard": "डैशबोर्ड",
   "Welcome": "स्वागत अछि।",
   "Choose a tool to get started.": "शुरू करबाक लेल एकटा उपकरण चुनू।",
-  "Google sign-in is a preview. Please use email to log in.": "गूगल साइन - इन एकटा पूर्वावलोकन अछि। कृपया लॉग - इन करबाक लेल ईमेलक उपयोग करू।"
+  "Google sign-in is a preview. Please use email to log in.": "गूगल साइन - इन एकटा पूर्वावलोकन अछि। कृपया लॉग - इन करबाक लेल ईमेलक उपयोग करू।",
+  "Translate document": "दस्तावेज अनुवाद करू",
+  "This sends the English document text to the server for translation. Remove private details first.": "ई अंग्रेजी दस्तावेज पाठकेँ अनुवादक लेल सर्वरकेँ पठा दैत अछि। पहिने निजी विवरण हटाउ।",
+  "Translated document": "अनुवादित दस्तावेज",
+  "Some passages could not be translated reliably. They appear in the original language.": "किछु अंशक विश्वसनीय अनुवाद नहि भऽ सकल। ओ मूल भाषामे आबि जाइत अछि।",
+  "Cancel translation": "अनुवाद रद्द करू",
+  "Show original": "मूल देखाउ",
+  "Translate again": "फेर अनुवाद करू।"
 }

@@ -203,3 +203,35 @@ test("all language catalogs include settings, draft uploads and review controls"
       assert.ok(data[key], code + " " + key);
   }
 });
+
+import { isPublic, loginRoute, destination } from "../app/access.ts";
+import { documentParts } from "../app/review.ts";
+test("workspace paths require login and resume only internal destinations", () => {
+  for (const path of [
+    "/ask",
+    "/dashboard",
+    "/explore/car/1",
+    "/tools",
+    "/vault",
+    "/settings",
+    "/documents",
+    "/cases",
+    "/help/shop/0",
+  ]) {
+    assert.equal(isPublic(path), false);
+    assert.equal(
+      destination(new URL(loginRoute(path), "https://example.org").search),
+      path,
+    );
+  }
+  assert.equal(isPublic("/emergency"), true);
+  assert.equal(destination("?next=//example.org"), "/dashboard");
+});
+test("translation batches preserve the source and line breaks", () => {
+  const text =
+    "Hello.  Submit proof by 16 January.\r\n• Pay ₹1,499.00 for this item. " +
+    "long text ".repeat(124);
+  const parts = documentParts(text);
+  assert.equal(parts.join(""), text);
+  assert.ok(parts.every((s) => s.length <= 240));
+});

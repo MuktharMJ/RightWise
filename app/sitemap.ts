@@ -1,4 +1,7 @@
+import { isPublic } from "./access";
 import { origin, pages } from "./seo";
 export default function sitemap() {
-  return Object.keys(pages).map((p) => ({ url: origin + p }));
+  return Object.keys(pages)
+    .filter(isPublic)
+    .map((p) => ({ url: origin + p }));
 }

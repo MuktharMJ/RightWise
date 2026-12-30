@@ -1455,5 +1455,12 @@
   "Dashboard": "ডেশ্বব ' ৰ্ড",
   "Welcome": "স্বাগতম জনাইছো।",
   "Choose a tool to get started.": "আৰম্ভ কৰিবলৈ এটা সঁজুলি বাছনি কৰক।",
-  "Google sign-in is a preview. Please use email to log in.": "গুগল ছাইন - ইন হৈছে এটা পূৰ্বদৰ্শন। অনুগ্ৰহ কৰি লগ ইন কৰিবলৈ ইমেইল ব্যৱহাৰ কৰক।"
+  "Google sign-in is a preview. Please use email to log in.": "গুগল ছাইন - ইন হৈছে এটা পূৰ্বদৰ্শন। অনুগ্ৰহ কৰি লগ ইন কৰিবলৈ ইমেইল ব্যৱহাৰ কৰক।",
+  "Translate document": "দস্তাবেজ অনুবাদ কৰক",
+  "This sends the English document text to the server for translation. Remove private details first.": "ই ইংৰাজী দস্তাবেজৰ লিখনি অনুবাদৰ বাবে চাৰ্ভাৰলৈ প্ৰেৰণ কৰে। প্ৰথমে ব্যক্তিগত বিৱৰণ আঁতৰাওক।",
+  "Translated document": "অনুবাদ কৰা দস্তাবেজ",
+  "Some passages could not be translated reliably. They appear in the original language.": "কিছুমান খণ্ড নিৰ্ভৰযোগ্যভাৱে অনুবাদ কৰিব পৰা নগ \" ল। সেইবোৰ মূল ভাষাত দেখা যায়।",
+  "Cancel translation": "অনুবাদ বাতিল কৰক",
+  "Show original": "মূল প্ৰদৰ্শন কৰক",
+  "Translate again": "পুনৰ অনুবাদ কৰক"
 }

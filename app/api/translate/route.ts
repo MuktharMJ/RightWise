@@ -1,7 +1,11 @@
+import { cookies } from "next/headers";
+import { sessionUser } from "../../sessions";
 import { execFile } from "node:child_process";
 import { join } from "node:path";
 let active = false;
 export async function POST(request: Request) {
+  if (!sessionUser((await cookies()).get("rwSession")?.value))
+    return new Response(null, { status: 401 });
   const python = process.env.RIGHTWISE_PYTHON;
   if (!python || !process.env.RIGHTWISE_MODEL || active)
     return new Response(null, { status: 503 });

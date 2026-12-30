@@ -1455,5 +1455,12 @@
   "Dashboard": "डॅशबोर्ड",
   "Welcome": "येवकार.",
   "Choose a tool to get started.": "सुरवात करपा खातीर साधन निवड.",
-  "Google sign-in is a preview. Please use email to log in.": "गूगल साइन - इन हो एक पूर्वावलोकन. उपकार करून लॉग इन करपाक ईमेल वापरात."
+  "Google sign-in is a preview. Please use email to log in.": "गूगल साइन - इन हो एक पूर्वावलोकन. उपकार करून लॉग इन करपाक ईमेल वापरात.",
+  "Translate document": "दस्तावेज अनुवादित करात",
+  "This sends the English document text to the server for translation. Remove private details first.": "हाका लागून इंग्लीश दस्तावेज मजकूर अनुवाद करपा खातीर सर्वराक धाडटा. पयलीं खाजगी तपशील काडून उडयात.",
+  "Translated document": "अनुवादित दस्तावेज",
+  "Some passages could not be translated reliably. They appear in the original language.": "कांय परिच्छेदांचो विश्वासार्हपणान अनुवाद जावंक ना. तीं मूळ भाशेंत दिसतात.",
+  "Cancel translation": "अनुवाद रद्द कर",
+  "Show original": "मूळ दाखय",
+  "Translate again": "परतून अनुवाद कर"
 }

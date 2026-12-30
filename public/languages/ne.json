@@ -1455,5 +1455,12 @@
   "Dashboard": "ड्यासबोर्ड",
   "Welcome": "स्वागत छ",
   "Choose a tool to get started.": "सुरु गर्न एउटा उपकरण छान्नुहोस्।",
-  "Google sign-in is a preview. Please use email to log in.": "गुगल साइन - इन एउटा पूर्वावलोकन हो। कृपया लग इन गर्न इमेल प्रयोग गर्नुहोस्।"
+  "Google sign-in is a preview. Please use email to log in.": "गुगल साइन - इन एउटा पूर्वावलोकन हो। कृपया लग इन गर्न इमेल प्रयोग गर्नुहोस्।",
+  "Translate document": "कागजात अनुवाद गर्नुहोस्",
+  "This sends the English document text to the server for translation. Remove private details first.": "यसले अङ्ग्रेजी कागजात पाठलाई अनुवादका लागि सर्भरमा पठाउँछ। पहिले निजी विवरणहरू हटाउनुहोस्।",
+  "Translated document": "अनुवादित दस्तावेज",
+  "Some passages could not be translated reliably. They appear in the original language.": "केही खण्डहरू विश्वसनीय रूपमा अनुवाद गर्न सकिएन। तिनीहरू मूल भाषामा देखा पर्छन्।",
+  "Cancel translation": "अनुवाद रद्द गर्नुहोस्",
+  "Show original": "मूल देखाउनुहोस्",
+  "Translate again": "फेरि अनुवाद गर्नुहोस्"
 }

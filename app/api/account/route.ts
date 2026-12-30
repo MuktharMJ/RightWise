@@ -1,27 +1,12 @@
-import { DatabaseSync } from "node:sqlite";
-import { mkdirSync } from "node:fs";
-import { randomBytes, scrypt, timingSafeEqual, createHash } from "node:crypto";
+import { connect, digest, sessionUser } from "../../sessions";
+
+import { randomBytes, scrypt, timingSafeEqual } from "node:crypto";
 import { promisify } from "node:util";
 import { NextRequest, NextResponse } from "next/server";
 export const runtime = "nodejs";
-let db: DatabaseSync;
-function connect() {
-  if (db) return db;
-  mkdirSync(".data", { recursive: true });
-  db = new DatabaseSync(".data/rightwise.sqlite");
-  db.exec(
-    "CREATE TABLE IF NOT EXISTS users (id INTEGER PRIMARY KEY,name TEXT,email TEXT UNIQUE,salt TEXT,hash BLOB);CREATE TABLE IF NOT EXISTS sessions(token TEXT PRIMARY KEY,uid INTEGER,expires INTEGER);",
-  );
-  return db;
-}
-const digest = (v: string) => createHash("sha256").update(v).digest("hex");
 const key = (r: NextRequest) => digest(r.cookies.get("rwSession")?.value || "");
 export function GET(req: NextRequest) {
-  const user = connect()
-    .prepare(
-      "SELECT id,name,email FROM users JOIN sessions ON users.id=sessions.uid WHERE token=? AND expires>?",
-    )
-    .get(key(req), Date.now());
+  const user = sessionUser(req.cookies.get("rwSession")?.value);
   return NextResponse.json(user || null, {
     headers: { "Cache-Control": "no-store" },
   });

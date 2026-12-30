@@ -1,10 +1,16 @@
 "use client";
 import { Highlights } from "./highlights";
-import { sentences } from "./review";
+import {
+  sentences,
+  documentParts,
+  preservesNumbers,
+  patterns,
+  excerpts,
+} from "./review";
 import { plans, references } from "./protocols";
 import { extract } from "./extract";
 import { useUpload } from "./upload";
-import { useLanguage } from "./language";
+import { languages, useLanguage } from "./language";
 import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { motion } from "framer-motion";
@@ -677,8 +683,78 @@ function Documents() {
     [busy, B] = useState(false),
     [summary, S] = useState(""),
     model = useModel();
+
+  const [full, setFull] = useState<{
+    lang: string;
+    text: string;
+    dict: Map<string, string>;
+    partial: boolean;
+  } | null>(null);
+  const [original, setOriginal] = useState(false),
+    [progress, P] = useState<number | null>(null);
+  const request = useRef<AbortController | null>(null);
+  useEffect(
+    () => () => {
+      request.current?.abort();
+    },
+    [lang],
+  );
+  const translated = full?.lang === lang && !original ? full : null;
+  async function translateDocument() {
+    const controller = new AbortController();
+    request.current = controller;
+    P(0);
+    E("");
+    const parts = documentParts(text);
+    const lines = sentences(text);
+    const matches = patterns(tr).flatMap((re) => excerpts(lines, re));
+    const all = Array.from(
+      new Set([...matches, ...parts.map((x) => x.trim())]),
+    ).filter((x) => /[a-z]{2}/i.test(x));
+    const dict = new Map<string, string>();
+    let partial = false;
+    try {
+      for (let i = 0; i < all.length; i += 24) {
+        const batch = all.slice(i, i + 24);
+        const response = await fetch("/api/translate", {
+          signal: controller.signal,
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ lang, lines: batch }),
+        });
+        if (!response.ok) throw Error();
+        const data: string[] = await response.json();
+        batch.forEach((x, j) => {
+          if (preservesNumbers(x, data[j])) dict.set(x, data[j]);
+          else partial = true;
+        });
+        P(Math.round(((i + batch.length) * 100) / all.length));
+      }
+      if (!dict.size) throw Error();
+      if (controller.signal.aborted) return;
+      const value = parts
+        .map((x) => {
+          const key = x.trim();
+          return dict.has(key) ? x.replace(key, () => dict.get(key)) : x;
+        })
+        .join("");
+      setFull({ lang, text: value, dict, partial });
+      setOriginal(false);
+      R(lines);
+    } catch {
+      if (!controller.signal.aborted)
+        E("Translation unavailable. Showing the original wording.");
+    } finally {
+      if (request.current === controller) {
+        P(null);
+        request.current = null;
+      }
+    }
+  }
   function reset(value: string) {
     transfer.clear();
+    request.current?.abort();
+    setFull(null);
     T(value);
     E("");
     S("");
@@ -693,6 +769,8 @@ function Documents() {
       await transfer.run(file, async (step) => {
         const value = await extract(file, step);
         return () => {
+          request.current?.abort();
+          setFull(null);
           T(value);
           S("");
           R([]);
@@ -720,7 +798,7 @@ function Documents() {
   return (
     <div className="split">
       <section className="panel">
-        <h2>{tr("Original document")}</h2>
+        <h2>{tr(translated ? "Translated document" : "Original document")}</h2>
         <p>
           {tr(
             "Local review of text or the first 20 PDF pages, up to 60,000 characters. Remove sensitive details first.",
@@ -729,7 +807,7 @@ function Documents() {
         <label className="drop">
           <Upload /> {tr("Choose PDF or TXT")} · 10 MB{" "}
           <input
-            disabled={busy}
+            disabled={busy || progress !== null}
             ref={picker}
             className="localizedFile"
             type="file"
@@ -747,22 +825,75 @@ function Documents() {
         )}
         <textarea
           aria-label={tr("Document text")}
-          disabled={busy}
+          disabled={busy || progress !== null}
           placeholder={tr("Or paste your notice, agreement or email…")}
-          value={text}
+          readOnly={!!translated}
+          dir="auto"
+          value={translated?.text ?? text}
           onChange={(e) => reset(e.target.value)}
           maxLength={60000}
         />
+
+        {lang !== "en" && /[a-z]{2}/i.test(text) && (
+          <div className="documentLanguage">
+            {full?.lang === lang ? (
+              <>
+                <button className="more" onClick={() => setOriginal(!original)}>
+                  <Languages size={17} />
+                  {tr(original ? "Show translation" : "Show original")}
+                </button>
+                {full.partial && (
+                  <small>
+                    {tr(
+                      "Some passages could not be translated reliably. They appear in the original language.",
+                    )}
+                  </small>
+                )}
+                <small>
+                  {tr(
+                    "Machine translation. Check the English original and official sources.",
+                  )}
+                </small>
+              </>
+            ) : progress !== null ? (
+              <>
+                <progress max={100} value={progress} />
+                <button
+                  className="more"
+                  onClick={() => request.current?.abort()}
+                >
+                  {tr("Cancel translation")} · {progress}%
+                </button>
+              </>
+            ) : (
+              <>
+                <button
+                  className="more"
+                  disabled={busy}
+                  onClick={translateDocument}
+                >
+                  <Languages size={18} />
+                  {tr("Translate document")} · {languages[lang]}
+                </button>
+                <small>
+                  {tr(
+                    "This sends the English document text to the server for translation. Remove private details first.",
+                  )}
+                </small>
+              </>
+            )}
+          </div>
+        )}
         <div className="buttons">
           <button
             className="btn"
-            disabled={!text.trim() || busy}
+            disabled={!text.trim() || busy || progress !== null}
             onClick={review}
           >
             {busy ? tr("Reading…") : tr("Review document")} <ArrowRight />
           </button>
           <button
-            disabled={busy}
+            disabled={busy || progress !== null}
             className="more"
             onClick={() =>
               reset(
@@ -794,7 +925,13 @@ function Documents() {
           <>
             <h2>{tr("Review highlights")}</h2>
             <Highlights
-              key={lang}
+              key={
+                lang +
+                (translated ? "translated" : "source") +
+                (full ? "full" : "")
+              }
+              initial={translated?.dict}
+              controlled={full?.lang === lang || progress !== null}
               lines={report}
               summary={
                 summary.startsWith(lang + "|")

@@ -1145,3 +1145,23 @@ body .auth label {
     padding: 22px;
   }
 }
+
+.documentLanguage {
+  margin: 14px 0;
+  display: grid;
+  gap: 7px;
+}
+.documentLanguage small {
+  line-height: 1.45;
+  opacity: 0.8;
+}
+.documentLanguage progress {
+  width: 100%;
+  accent-color: var(--accent);
+}
+.documentLanguage .more {
+  flex-wrap: wrap;
+}
+.split textarea[readonly] {
+  min-height: 340px;
+}

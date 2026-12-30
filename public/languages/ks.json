@@ -1455,5 +1455,12 @@
   "Dashboard": "ڈیش بورڈ",
   "Welcome": "استقبال ۔",
   "Choose a tool to get started.": "شروع کرنہٕ خٲطرٕ کٔرو اکھ ٹول ژارنہٕ ۔",
-  "Google sign-in is a preview. Please use email to log in.": "گوگل سائن ان چھ اکھ پیش نظارہ ۔ لاگ ان کرنہٕ خٲطرٕ کٔرو براہ کرم ای میل استعمال ۔"
+  "Google sign-in is a preview. Please use email to log in.": "گوگل سائن ان چھ اکھ پیش نظارہ ۔ لاگ ان کرنہٕ خٲطرٕ کٔرو براہ کرم ای میل استعمال ۔",
+  "Translate document": "دستاویز ترجمہٕ کر ۔",
+  "This sends the English document text to the server for translation. Remove private details first.": "یہ چھ انگریزی دستاویزک متن ترجمہٕ خٲطرٕ سرورس سوزان ۔ گۄڈٕ ہٹاؤ ذٲتی تفصیلات ۔",
+  "Translated document": "ترجمہ شدہ دستاویز",
+  "Some passages could not be translated reliably. They appear in the original language.": "کینٛہہ حصن ہنٛد ترجمہٕ ہیکو نہٕ قابل اعتماد طورس پیٹھ کرتھ ۔ تم چھ اصل زبٲنۍ منٛز لبنہٕ یوان ۔",
+  "Cancel translation": "ترجمہٕ کر رد",
+  "Show original": "اصلی ہاو",
+  "Translate again": "ترجمہٕ کر دوبارٕ ۔"
 }

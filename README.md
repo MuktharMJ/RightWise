@@ -61,12 +61,14 @@ Ask RightWise and Document Reader accept one PDF with selectable text or one UTF
 
 ## Profile, settings and drafts
 
+The landing page, sign-in, signup, emergency contacts and official directory are public. Opening a scenario while signed out takes you to login and returns you to that scenario after authentication. Google sign-in is a design preview. Use email and password to test the flow.
+
 Open the avatar for profile, settings, appearance, saved guides and logout. Account name, email and password changes use the local SQLite service. Email and password changes require the current password and end other sessions. Email ownership verification and third-party login are outside this prototype. Photos, time zone, in-app reminders and reading preferences stay in this browser. Case export creates an unencrypted JSON file. Keep that download private.
 
 Drafts accept up to five PDF, TXT, JPEG, PNG or WebP attachments per save. Use in draft copies a selected passage from a text file or searchable PDF into the editable facts field. This copied text becomes part of the unencrypted case. Attached originals are saved separately in the local encrypted vault and excluded from printed drafts. Keep your original files.
 
-## Optional excerpt translation
+## Optional document translation
 
-Review and highlighting run in the browser. Selecting Translate highlights sends visible English excerpts to the RightWise server. It runs scripts/translate.py locally on that server without calling a hosted translation provider. Check the original wording before relying on a translation.
+Review and highlighting run in the browser. Selecting Translate highlights sends visible English excerpts to the RightWise server. Translate document sends the extracted English text and matching excerpts in batches to the same server. Select the target interface language before translating. Show original restores the source. If numeric values change during translation, the affected passage stays in English. The server runs scripts/translate.py locally on that server without calling a hosted translation provider. Check the original wording before relying on a translation.
 
 For this optional feature install sentencepiece, ctranslate2 and indic-nlp-library into a Python environment. Set RIGHTWISE_PYTHON to its executable and RIGHTWISE_MODEL to the directory containing the CTranslate2 conversion of IndicTrans2 en-indic-dist-200M, its vocabularies and model.SRC and model.TGT. Set RIGHTWISE_LIBS only if those dependencies are installed in a separate directory. Use absolute paths in .env.local and restart Next.js. Model files stay outside Git. Without this configuration the reader still shows original excerpts and localized headings.

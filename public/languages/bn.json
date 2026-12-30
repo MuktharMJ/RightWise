@@ -1455,5 +1455,12 @@
   "Dashboard": "ড্যাশবোর্ড",
   "Welcome": "স্বাগতম।",
   "Choose a tool to get started.": "শুরু করার জন্য একটি টুল বেছে নিন।",
-  "Google sign-in is a preview. Please use email to log in.": "গুগল সাইন - ইন হল একটি প্রাকদর্শন। লগ ইন করতে দয়া করে ইমেল ব্যবহার করুন।"
+  "Google sign-in is a preview. Please use email to log in.": "গুগল সাইন - ইন হল একটি প্রাকদর্শন। লগ ইন করতে দয়া করে ইমেল ব্যবহার করুন।",
+  "Translate document": "নথি অনুবাদ করুন",
+  "This sends the English document text to the server for translation. Remove private details first.": "এটি অনুবাদের জন্য সার্ভারে ইংরেজি নথির পাঠ্য পাঠায়। প্রথমে ব্যক্তিগত বিবরণ সরিয়ে ফেলুন।",
+  "Translated document": "অনুবাদকৃত নথি",
+  "Some passages could not be translated reliably. They appear in the original language.": "কিছু অংশ নির্ভরযোগ্যভাবে অনুবাদ করা যায়নি। সেগুলি মূল ভাষায় পাওয়া যায়।",
+  "Cancel translation": "অনুবাদ বাতিল করুন",
+  "Show original": "আসলটা দেখান",
+  "Translate again": "আবার অনুবাদ করুন।"
 }

@@ -388,3 +388,21 @@ html[data-reduce="true"] * {
     display: none;
   }
 }
+
+.menuBase {
+  padding: 10px;
+}
+.menuBase > button {
+  width: 100%;
+  min-height: 46px;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 16px;
+  color: white;
+  background: #c32f38;
+  border: 0;
+  border-radius: 13px;
+}
+.menuBase > button:hover {
+  background: #a5202a;
+}

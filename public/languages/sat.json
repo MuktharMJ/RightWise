@@ -1455,5 +1455,12 @@
   "Dashboard": "ᱰᱮᱥᱵᱳᱨᱰ",
   "Welcome": "ᱟᱢ ᱠᱚ ᱥᱟᱨᱦᱟᱣᱼᱟ ᱾",
   "Choose a tool to get started.": "ᱮᱛᱚᱦᱚᱵ ᱞᱟᱹᱜᱤᱫ ᱢᱤᱫᱴᱟᱝ ᱩᱯᱟᱹᱭ ᱵᱟᱪᱷᱱᱟᱣ ᱢᱮ ᱾",
-  "Google sign-in is a preview. Please use email to log in.": "ꯒꯨꯒꯜ ᱥᱟᱭᱤᱱ ᱤᱱ ᱦᱩᱭᱩᱜ ᱠᱟᱱᱟ ᱢᱤᱫᱴᱟᱝ ᱢᱟᱲᱟᱝ ᱧᱮᱞ ᱾ ᱞᱚᱜ ᱤᱱ ᱞᱟᱹᱜᱤᱫ ᱮᱢᱮᱞ ᱵᱮᱣᱦᱟᱨ ᱢᱮ ᱾"
+  "Google sign-in is a preview. Please use email to log in.": "ꯒꯨꯒꯜ ᱥᱟᱭᱤᱱ ᱤᱱ ᱦᱩᱭᱩᱜ ᱠᱟᱱᱟ ᱢᱤᱫᱴᱟᱝ ᱢᱟᱲᱟᱝ ᱧᱮᱞ ᱾ ᱞᱚᱜ ᱤᱱ ᱞᱟᱹᱜᱤᱫ ᱮᱢᱮᱞ ᱵᱮᱣᱦᱟᱨ ᱢᱮ ᱾",
+  "Translate document": "ᱱᱳᱴᱷᱤ ᱨᱮᱭᱟᱜ मॊऴिपॆयर्ᱪ ᱢᱮ ᱾",
+  "This sends the English document text to the server for translation. Remove private details first.": "ᱱᱚᱶᱟ ᱫᱚ ᱵᱨᱤᱴᱤᱥ ᱱᱳᱴ ᱨᱮᱭᱟᱜ ᱚᱞ ᱵᱚᱨᱱᱚᱱ ᱞᱟᱹᱜᱤᱫ ᱥᱟᱨᱵᱷᱟᱨ ᱴᱷᱮᱱ ᱠᱚ ᱵᱷᱮᱡᱟᱼᱟ ᱾ ᱯᱳᱭᱞᱳ ᱵᱮᱼᱵᱟᱹᱛᱤᱞ ᱵᱤᱪᱷᱚᱱᱟᱠᱚ ᱵᱚᱱᱚᱫᱚᱞ ᱢᱮ ᱾",
+  "Translated document": "मॊऴिपॆयर्ᱪ ᱟᱠᱟᱱ ᱱᱳᱴ",
+  "Some passages could not be translated reliably. They appear in the original language.": "ᱠᱤᱪᱷᱩ ᱦᱤᱸᱥ ᱫᱚ ᱴᱮᱦᱟᱴ ᱟᱱᱟᱜ ᱞᱮᱠᱟᱛᱮ मॊऴिपॆयर्ᱪ ᱵᱟᱝ ᱦᱩᱭ ᱟᱠᱟᱱᱟ ᱾ ᱚᱱᱟ ᱠᱚᱫᱚ ᱮᱛᱚᱦᱚᱵ ᱯᱟᱹᱨᱥᱤᱛᱮ ᱥᱚᱫᱚᱨ ᱟᱠᱟᱱᱟ ᱾",
+  "Cancel translation": "ترجᱢᱟᱹ ᱵᱚᱱᱚᱫᱚᱞ ᱢᱮ ᱾",
+  "Show original": "اصلی ᱩᱫᱩᱜᱟᱹᱧᱢᱮ ᱾",
+  "Translate again": "ᱟᱨᱦᱚᱸ मॊऴिपॆयर्ᱪ ᱢᱮ ᱾"
 }

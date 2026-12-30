@@ -1455,5 +1455,12 @@
   "Dashboard": "டாஷ்போர்டு",
   "Welcome": "வரவேற்கிறேன்.",
   "Choose a tool to get started.": "தொடங்குவதற்கு ஒரு கருவியைத் தேர்ந்தெடுக்கவும்.",
-  "Google sign-in is a preview. Please use email to log in.": "கூகிள் உள்நுழைவு ஒரு முன்னோட்டமாகும். தயவுசெய்து உள்நுழைய மின்னஞ்சலைப் பயன்படுத்தவும்."
+  "Google sign-in is a preview. Please use email to log in.": "கூகிள் உள்நுழைவு ஒரு முன்னோட்டமாகும். தயவுசெய்து உள்நுழைய மின்னஞ்சலைப் பயன்படுத்தவும்.",
+  "Translate document": "ஆவணத்தை மொழிபெயர்க்கவும்",
+  "This sends the English document text to the server for translation. Remove private details first.": "இது மொழிபெயர்ப்புக்காக ஆங்கில ஆவண உரையை சேவையகத்திற்கு அனுப்புகிறது. முதலில் தனிப்பட்ட விவரங்களை அகற்று.",
+  "Translated document": "மொழிபெயர்க்கப்பட்ட ஆவணம்",
+  "Some passages could not be translated reliably. They appear in the original language.": "சில பத்திகளை நம்பகத்தன்மையுடன் மொழிபெயர்க்க முடியவில்லை. அவை அசல் மொழியில் தோன்றுகின்றன.",
+  "Cancel translation": "மொழிபெயர்ப்பை ரத்து செய்யுங்கள்",
+  "Show original": "அசல் காட்டவும்",
+  "Translate again": "மீண்டும் மொழிபெயர்க்கவும்"
 }

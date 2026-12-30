@@ -1455,5 +1455,12 @@
   "Dashboard": "দেশবোর্ড",
   "Welcome": "নুংঙাইবা ফাওই।",
   "Choose a tool to get started.": "থবক অমা পাংথোকপা হৌরকপদা ষ্টেজদু অপদেট তৌ।",
-  "Google sign-in is a preview. Please use email to log in.": "গুগল সাইন - ইন অসি প্রিভিয়ু অমনি। লোগ ইন তৌনবা চানবিদুনা ইমেল শিজিন্নৌ।"
+  "Google sign-in is a preview. Please use email to log in.": "গুগল সাইন - ইন অসি প্রিভিয়ু অমনি। লোগ ইন তৌনবা চানবিদুনা ইমেল শিজিন্নৌ।",
+  "Translate document": "দোকুমেন্ত ত্রান্সলেট তৌ",
+  "This sends the English document text to the server for translation. Remove private details first.": "মসিনা ইংলিশকী দোকুমেন্ত তেক্স অদু ত্রান্সলেসনগীদমক্তা সর্ভরদা থম্মী। প্রাইবেৎ অকুপ্পা মরোলশিং অহানবদা লৌথোকউ।",
+  "Translated document": "অনুবাদ করা নথি",
+  "Some passages could not be translated reliably. They appear in the original language.": "ৱাহৈ পরেং খরদি থাজবা য়াবা মওংদা ত্রান্সলেট তৌবা ঙমদে। মখোয় অসি অশেংবা লোলদা উবা ফংই।",
+  "Cancel translation": "অনুবাদ বাতিল করুন",
+  "Show original": "অরিজিনল উৎলকউ",
+  "Translate again": "হন্না হন্না ইশিনবা"
 }
