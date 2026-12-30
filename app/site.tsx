@@ -37,7 +37,7 @@ import {
   LockKeyhole,
   MessageCircle,
 } from "lucide-react";
-import { Workspace, Tools, Explore, routes } from "./tools";
+import { Emergency, Workspace, Tools, Explore, routes } from "./tools";
 import "./tools.css";
 import { ParticleField } from "./field";
 import { Footer } from "./brand";
@@ -981,7 +981,7 @@ export default function Site() {
       missing
     );
   if (!isPublic(path) && !user) return null;
-  if (authRoute)
+  if (authRoute || path === "/emergency")
     return (
       <main className="authOnly">
         <div className="authTop">
@@ -991,7 +991,17 @@ export default function Site() {
             {tr("Back to home")}
           </Link>
         </div>
-        {ready && !user ? page : null}
+        {authRoute ? (
+          ready && !user ? (
+            page
+          ) : null
+        ) : (
+          <section className="workspace emergencyPublic">
+            <LanguageMenu />
+            <h1>{tr("Emergency help")}</h1>
+            <Emergency />
+          </section>
+        )}
       </main>
     );
   return (

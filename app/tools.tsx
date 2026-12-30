@@ -951,7 +951,7 @@ function Documents() {
     </div>
   );
 }
-function Emergency() {
+export function Emergency() {
   const { tr, lang } = useLanguage();
   const [location, L] = useState("");
   function locate() {
@@ -1200,7 +1200,7 @@ function Timeline({
 }
 export const routes = toolkit
   .map((t) => t[0] as string)
-  .filter((x) => !["help", "resources"].includes(x))
+  .filter((x) => !["help", "resources", "emergency"].includes(x))
   .concat("tools");
 export function Workspace({
   issueIndex,
@@ -1235,8 +1235,6 @@ export function Workspace({
         <Documents />
       ) : section === "offline" ? (
         <Pocket />
-      ) : section === "emergency" ? (
-        <Emergency />
       ) : section === "timeline" ? (
         <Timeline cases={cases} update={update} selected={id} />
       ) : (
