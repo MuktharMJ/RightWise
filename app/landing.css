@@ -47,7 +47,7 @@ header.landingHead {
   gap: 24px;
   padding: 0 23px;
 }
-.landingHead nav:not(.open) a[data-section] {
+.landingHead nav:not(.open) a:not(.mobile) {
   color: #f6faf8;
   background: none;
   padding: 0;
@@ -557,7 +557,7 @@ html:not([lang="en"]) .printCard span {
     margin-inline-start: auto;
     margin-inline-end: 16px;
   }
-  html:not([lang="en"]) .landingHead nav:not(.open) a[data-section] {
+  html:not([lang="en"]) .landingHead nav:not(.open) a:not(.mobile) {
     font-size: 12px;
     overflow-wrap: anywhere;
   }
@@ -858,7 +858,8 @@ html[data-reduce="true"]:has(.landingMain) {
     width: 92vw;
   }
   .snap0 {
-    top: -5%;
+    top: max(116px, 15%);
+    left: 14%;
   }
   .snap2 {
     bottom: -7%;
