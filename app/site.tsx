@@ -721,7 +721,16 @@ export default function Site() {
   const bucket = "rightwise:v1:" + (user?.id || "guest");
   useEffect(() => {
     O(false);
-  }, [path]);
+  }, [path, lang]);
+  useEffect(() => {
+    if (!open) return;
+    const desktop = window.matchMedia(
+      path === "/" && lang === "en" ? "(min-width: 721px)" : "(min-width: 1021px)",
+    );
+    const close = () => O(false);
+    desktop.addEventListener("change", close);
+    return () => desktop.removeEventListener("change", close);
+  }, [open, path, lang]);
   useEffect(() => {
     try {
       A(JSON.parse(localStorage.getItem(bucket) || "[]"));

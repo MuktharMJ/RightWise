@@ -614,7 +614,62 @@ html:not([lang="en"]) .printCard span {
     min-height: 390px;
   }
 }
-@media (max-width: 760px) {
+/* Keep the landing links visible in a split browser pane. */
+@media (min-width: 721px) and (max-width: 1020px) {
+  header.landingHead {
+    height: clamp(74px, 9vw, 92px);
+    padding-inline: 2.6%;
+  }
+  .landingHead .logo {
+    font-size: clamp(22px, 2.9vw, 29px);
+  }
+  .landingHead .actions {
+    gap: 8px;
+  }
+  html[lang="en"] .landingHead nav:not(.open) {
+    display: flex;
+    margin-inline: auto 12px;
+    padding-inline: 1.6vw;
+    gap: 1.2vw;
+    min-height: 42px;
+    white-space: nowrap;
+  }
+  html[lang="en"] .landingHead nav:not(.open) a:not(.mobile) {
+    font-size: clamp(13px, 1.5vw, 14px);
+  }
+  html[lang="en"] .landingHead :is(.mobile, .quickSOS, .login, nav svg) {
+    display: none;
+  }
+  html[lang="en"] .landingHead .actions > .btn {
+    min-height: 42px;
+    font-size: 14px;
+    gap: 6px;
+  }
+  .cover .snapshot {
+    width: 13.5vw;
+  }
+  .cover .snap0 {
+    top: 15%;
+    left: 13%;
+  }
+  .cover .snap1 {
+    top: 42%;
+    left: 6%;
+  }
+  .cover .snap3 {
+    top: 18%;
+    right: 7%;
+  }
+  .cover .snap4 {
+    bottom: -1%;
+  }
+}
+@media (min-width: 721px) and (max-width: 950px) {
+  html[lang="en"] .landingHead .actions:has(.accountTrigger) > .btn {
+    display: none;
+  }
+}
+@media (max-width: 720px) {
   .welcomePage {
     --content: 89%;
   }
