@@ -641,6 +641,7 @@ html:not([lang="en"]) .printCard span {
     display: none;
   }
   html[lang="en"] .landingHead .actions > .btn {
+    display: inline-flex;
     min-height: 42px;
     font-size: 14px;
     gap: 6px;
