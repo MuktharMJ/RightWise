@@ -1007,9 +1007,9 @@ export default function Site() {
       <header
         className={path === "/" ? "landingHead" : user ? "signedIn" : undefined}
       >
-        <Logo dashboard={!!user} />
+        <Logo dashboard={!!user && path !== "/"} />
         <nav className={open ? "open" : ""}>
-          {user && (
+          {user && path !== "/" && (
             <Link
               href="/dashboard"
               aria-current={path === "/dashboard" ? "page" : undefined}
@@ -1055,9 +1055,11 @@ export default function Site() {
               {tr("Log in")}
             </Link>
           )}
-          <Link className="btn" href={user ? "/help" : "/signup"}>
-            {user ? tr("New case") : tr("Get started")} <ArrowUpRight />
-          </Link>
+          {ready && (!user || path !== "/") && (
+            <Link className="btn" href={user ? "/help" : "/signup"}>
+              {user ? tr("New case") : tr("Get started")} <ArrowUpRight />
+            </Link>
+          )}
           {user && (
             <ProfileMenu
               prefs={prefs}
