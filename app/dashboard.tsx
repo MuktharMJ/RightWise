@@ -17,6 +17,7 @@ import { useLanguage } from "./language";
 import { topics, type Case } from "./topics";
 import { toolkit } from "./tools";
 import "./dashboard.css";
+import Deadlines from "./deadlines";
 
 const library = topics.flatMap((t) =>
   t.issues.map((issue, i) => ({
@@ -45,10 +46,14 @@ export default function Dashboard({
   name,
   cases,
   pin,
+  bucket,
+  update,
 }: {
   name: string;
   cases: Case[];
   pin: (item: Case) => void;
+  bucket: string;
+  update: (items: Case[]) => boolean;
 }) {
   const { tr, lang } = useLanguage();
   const [saved, setSaved] = useState<string[]>([]);
@@ -62,6 +67,7 @@ export default function Dashboard({
       } catch {}
     }
     function shortcut(e: KeyboardEvent) {
+      if (document.querySelector("dialog[open]")) return;
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
         search.current?.focus();
@@ -81,12 +87,7 @@ export default function Dashboard({
     .reverse();
   const open = cases.filter((c) => !c.closed);
   const date = new Date();
-  const today = new Date(date.getTime() - date.getTimezoneOffset() * 60000)
-    .toISOString()
-    .slice(0, 10);
-  const due = open
-    .filter((c) => c.due && c.due >= today)
-    .sort((a, b) => a.due.localeCompare(b.due));
+  const [filter, setFilter] = useState<number | null>(null);
   const recent = [...cases].sort(
     (a, b) =>
       Number(!!b.pinned) - Number(!!a.pinned) ||
@@ -183,78 +184,66 @@ export default function Dashboard({
         <img src="/hero.webp" alt="" />
       </section>
       <div className="deskGrid">
-        <section className="deskCases">
-          <div className="deskTitle">
-            <FolderOpen />
-            <h2>{tr("My cases")}</h2>
-            <Link href="/cases">
-              {tr("View all")} <ArrowUpRight size={17} />
-            </Link>
-          </div>
-          {cases.length ? (
-            <>
-              <div className="deskCounts">
-                {[
-                  [tr("Open"), open.length],
-                  [tr("Resolved"), cases.length - open.length],
-                ].map(([label, n]) => (
-                  <div key={label}>
-                    <strong>{n}</strong> {label}
-                  </div>
-                ))}
-              </div>
-              {recent.slice(0, 4).map((c) => (
-                <div className="deskRow" key={c.id}>
-                  <img alt="" src={"/" + c.key + ".webp"} />
-                  <Link href={"/cases/" + c.id}>
-                    <strong>{tr(c.issue)}</strong>
-                    <small>
-                      {tr(c.closed ? "Resolved" : "Open")} · {c.date}
-                    </small>
-                  </Link>
-                  <PinCase item={c} change={() => pin(c)} />
-                </div>
-              ))}
-            </>
-          ) : (
-            <div className="deskEmpty">
-              <img src="/bag.webp" alt="" />
-              <h3>{tr("No saved cases yet")}</h3>
-              <p>{tr("Start a guided case to build your first draft.")}</p>
-              <Link className="btn" href="/help">
-                <Plus size={18} />
-                {tr("Start a case")}
+        <div className="deskSide">
+          <section className="deskCases">
+            <div className="deskTitle">
+              <FolderOpen />
+              <h2>{tr("My cases")}</h2>
+              <Link href="/cases">
+                {tr("View all")} <ArrowUpRight size={17} />
               </Link>
             </div>
-          )}
-        </section>
-        <div className="deskSide">
-          <section>
-            <div className="deskTitle">
-              <CalendarDays />
-              <h2>{tr("Upcoming deadlines")}</h2>
-              {due.length > 3 && (
-                <Link href="/timeline">
-                  {tr("View all")}
-                  <ArrowUpRight size={17} />
-                </Link>
-              )}
-            </div>
-            {due.length ? (
-              due.slice(0, 3).map((c) => (
-                <Link key={c.id} className="deskRow" href={"/timeline/" + c.id}>
-                  <time dateTime={c.due}>
-                    {new Date(c.due + "T12:00:00").toLocaleDateString(lang, {
-                      month: "short",
-                      day: "numeric",
-                    })}
-                  </time>
-                  <strong>{tr(c.issue)}</strong>
-                  <ChevronRight size={17} />
-                </Link>
-              ))
+            {cases.length ? (
+              <>
+                <div className="deskCounts">
+                  {[
+                    [tr("Open"), open.length],
+                    [tr("Resolved"), cases.length - open.length],
+                  ].map(([label, n], index) => (
+                    <button
+                      key={label}
+                      disabled={!n}
+                      aria-pressed={filter === index}
+                      onClick={() => setFilter(filter === index ? null : index)}
+                    >
+                      <strong>{n}</strong> {label}
+                    </button>
+                  ))}
+                </div>
+                {recent
+                  .filter((c) => filter === null || Number(c.closed) === filter)
+                  .slice(0, 5)
+                  .map((c) => (
+                    <div className="deskRow" key={c.id}>
+                      <img alt="" src={"/" + c.key + ".webp"} />
+                      <Link href={"/cases/" + c.id}>
+                        <strong>{tr(c.issue)}</strong>
+                        <small>
+                          {tr(c.closed ? "Resolved" : "Open")} · {c.date}
+                        </small>
+                      </Link>
+                      <Link
+                        href={"/timeline/" + c.id}
+                        className="caseTime"
+                        title={tr("Timeline")}
+                        aria-label={tr("Timeline") + " · " + tr(c.issue)}
+                      >
+                        <CalendarDays size={18} />
+                      </Link>
+                      <PinCase item={c} change={() => pin(c)} />
+                    </div>
+                  ))}
+              </>
             ) : (
-              <p>{tr("No upcoming deadlines")}</p>
+              <div className="deskEmpty">
+                <img src="/bag.webp" alt="" />
+                <h3>{tr("No saved cases yet")}</h3>
+                <p>{tr("Start a guided case to build your first draft.")}</p>
+                <Link className="btn" href="/help">
+                  <Plus size={18} />
+                  {tr("Start a case")}
+                </Link>
+              </div>
             )}
           </section>
           <section>
@@ -284,6 +273,7 @@ export default function Dashboard({
             )}
           </section>
         </div>
+        <Deadlines key={bucket} cases={cases} update={update} bucket={bucket} />
       </div>
     </div>
   );

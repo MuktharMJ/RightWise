@@ -1,0 +1,199 @@
+.agenda .deskTitle {
+  margin-bottom: 12px;
+}
+.agenda button {
+  color: inherit;
+}
+.agenda .addDate,
+.monthNav,
+.agendaRow,
+.agendaRow button,
+.existingDate {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.agenda .addDate {
+  margin-inline-start: auto;
+  background: var(--ink);
+  color: var(--soft);
+  font-weight: 700;
+  border-radius: 32px;
+  padding: 10px 15px;
+  font-size: 14px;
+}
+.monthNav {
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+.monthNav button {
+  font-weight: 750;
+  display: grid;
+  place-items: center;
+  min-width: 36px;
+  min-height: 36px;
+  border-radius: 12px;
+}
+.dayGrid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+  text-align: center;
+  margin-bottom: 18px;
+}
+.dayGrid span {
+  font-size: 12px;
+  font-weight: 700;
+  padding-bottom: 6px;
+  overflow-wrap: anywhere;
+}
+.dayGrid button {
+  height: 36px;
+  position: relative;
+  border-radius: 12px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.dayGrid button:hover,
+.monthNav button:hover,
+.existingDate {
+  background: var(--line);
+}
+.dayGrid button[aria-current="date"] {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+.dayGrid .marked {
+  background: #c5f59c;
+  color: #10372b;
+  font-weight: 800;
+}
+.dayGrid .marked:after {
+  position: absolute;
+  content: "";
+  height: 4px;
+  width: 4px;
+  background: currentColor;
+  border-radius: 100%;
+  bottom: 3px;
+  left: calc(50% - 2px);
+}
+.agendaRow {
+  padding-block: 10px;
+  border-top: 1px solid var(--line);
+  font-size: 14px;
+  flex-wrap: wrap;
+}
+.agendaRow button:first-child {
+  flex: 1;
+  text-align: start;
+  min-width: 110px;
+  padding: 6px 0;
+  overflow-wrap: anywhere;
+}
+.agendaRow a,
+.agendaRow time {
+  color: var(--accent);
+  font-weight: 750;
+  white-space: nowrap;
+}
+.agendaRow button:hover strong {
+  text-decoration: underline;
+}
+.deadlineDialog {
+  width: min(440px, 94vw);
+  max-height: 90svh;
+  overflow: auto;
+  border: 1px solid var(--line);
+  padding: 26px;
+  color: var(--ink);
+  background: white;
+  border-radius: 25px;
+  box-shadow: 0 15px 80px #001b2240;
+}
+[data-theme="dark"] .deadlineDialog {
+  background: #112e2b;
+  color-scheme: dark;
+}
+.deadlineDialog::backdrop {
+  background: #03202477;
+  backdrop-filter: blur(4px);
+}
+.deadlineDialog label {
+  display: block;
+  margin: 16px 0;
+  font-weight: 650;
+}
+.deadlineDialog :is(input, select) {
+  display: block;
+  width: 100%;
+  margin-top: 6px;
+  min-height: 48px;
+  border-radius: 14px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  background: var(--soft);
+  color: var(--ink);
+}
+.deadlineDialog .buttons {
+  justify-content: flex-end;
+  margin-top: 22px;
+}
+.deadlineDialog .btn {
+  color: white;
+  background: #006e61;
+  margin: 0;
+}
+.deadlineDialog .buttons > button:first-child:not(.btn) {
+  color: #c34444;
+}
+.existingDate {
+  width: 100%;
+  padding: 10px;
+  border-radius: 10px;
+  justify-content: space-between;
+  overflow-wrap: anywhere;
+  margin-bottom: 6px;
+}
+.deskCounts button {
+  flex: 1;
+  border-radius: 16px;
+  padding: 14px;
+  background: var(--soft);
+  font-weight: 650;
+  color: var(--ink);
+}
+.deskCounts button[aria-pressed="true"] {
+  background: #c5f59c;
+  color: #10372b;
+}
+.deskRow a.caseTime {
+  flex: none;
+  color: var(--accent);
+  padding: 7px;
+}
+.deskCases .deskRow > a:first-of-type {
+  min-width: 0;
+}
+@media (min-width: 851px) {
+  .deskCases {
+    align-self: start;
+  }
+  .deskGrid {
+    grid-template-columns: 1.1fr 1fr;
+  }
+}
+@media (max-width: 500px) {
+  .agenda .addDate {
+    margin: 0;
+  }
+  .dayGrid {
+    gap: 2px;
+  }
+  .deskCounts button {
+    padding: 10px;
+  }
+  .deskRow {
+    gap: 6px;
+  }
+}

@@ -1039,6 +1039,33 @@ export function Emergency() {
     </>
   );
 }
+export function downloadReminder(id: string, due: string) {
+  const d = due.replaceAll("-", "");
+  const lines = [
+    "BEGIN:VCALENDAR",
+    "VERSION:2.0",
+    "PRODID:-//RightWise//EN",
+    "BEGIN:VEVENT",
+    "UID:" + id + "@rightwise.local",
+    "DTSTAMP:" +
+      new Date().toISOString().replace(/[-:]/g, "").split(".")[0] +
+      "Z",
+    "DTSTART;VALUE=DATE:" + d,
+    "SUMMARY:RightWise follow-up",
+    "BEGIN:VALARM",
+    "ACTION:DISPLAY",
+    "DESCRIPTION:Review your case",
+    "TRIGGER:-P1D",
+    "END:VALARM",
+    "END:VEVENT",
+    "END:VCALENDAR",
+  ];
+  download(
+    new Blob([lines.join("\r\n") + "\r\n"], { type: "text/calendar" }),
+    "rightwise.ics",
+  );
+}
+
 function Timeline({
   cases,
   selected,
@@ -1069,30 +1096,7 @@ function Timeline({
     return update(cases.map((a) => (a.id === c.id ? { ...a, ...changes } : a)));
   }
   function calendar() {
-    const d = c.due.replaceAll("-", "");
-    const lines = [
-      "BEGIN:VCALENDAR",
-      "VERSION:2.0",
-      "PRODID:-//RightWise//EN",
-      "BEGIN:VEVENT",
-      "UID:" + c.id + "@rightwise.local",
-      "DTSTAMP:" +
-        new Date().toISOString().replace(/[-:]/g, "").split(".")[0] +
-        "Z",
-      "DTSTART;VALUE=DATE:" + d,
-      "SUMMARY:RightWise follow-up",
-      "BEGIN:VALARM",
-      "ACTION:DISPLAY",
-      "DESCRIPTION:Review your case",
-      "TRIGGER:-P1D",
-      "END:VALARM",
-      "END:VEVENT",
-      "END:VCALENDAR",
-    ];
-    download(
-      new Blob([lines.join("\r\n") + "\r\n"], { type: "text/calendar" }),
-      "rightwise.ics",
-    );
+    downloadReminder(c.id, c.due);
   }
   return (
     <>

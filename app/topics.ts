@@ -119,6 +119,7 @@ export type Case = {
   pinned?: boolean;
   events?: { date: string; note: string }[];
   due?: string;
+  dueLabel?: string;
   date: string;
 };
 export const fresh = (topic: Topic): Case => ({

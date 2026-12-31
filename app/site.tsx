@@ -854,7 +854,13 @@ export default function Site() {
       <div className="empty">{tr("Opening workspace…")}</div>
     ) : section === "dashboard" ? (
       user ? (
-        <Dashboard name={user.name} cases={cases} pin={pinCase} />
+        <Dashboard
+          bucket={bucket}
+          update={update}
+          name={user.name}
+          cases={cases}
+          pin={pinCase}
+        />
       ) : null
     ) : ["profile", "settings"].includes(section) ? (
       profile
