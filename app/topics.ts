@@ -116,6 +116,7 @@ export type Case = {
   proof: string[];
   draft: string;
   closed: boolean;
+  pinned?: boolean;
   events?: { date: string; note: string }[];
   due?: string;
   date: string;

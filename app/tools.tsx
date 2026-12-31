@@ -51,7 +51,7 @@ export function download(blob: Blob, name: string) {
   a.click();
   setTimeout(() => URL.revokeObjectURL(url), 30000);
 }
-const toolkit = [
+export const toolkit = [
   [
     "ask",
     "Ask RightWise",

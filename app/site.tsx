@@ -32,14 +32,16 @@ import {
   CheckCircle2,
   LifeBuoy,
   House,
+  LayoutDashboard,
   Scale,
   LockKeyhole,
   MessageCircle,
 } from "lucide-react";
-import { Emergency, Workspace, Tools, Explore, routes } from "./tools";
+import { Emergency, Workspace, Explore, routes } from "./tools";
 import "./tools.css";
 import { ParticleField } from "./field";
 import { Footer } from "./brand";
+import Dashboard, { PinCase } from "./dashboard";
 import Landing from "./landing";
 import { Attachments } from "./attachments";
 import { saveAttachments } from "./vault";
@@ -738,6 +740,11 @@ export default function Site() {
       return false;
     }
   }
+  function pinCase(item: Case) {
+    update(
+      cases.map((c) => (c.id === item.id ? { ...c, pinned: !c.pinned } : c)),
+    );
+  }
   function save(c: Case) {
     const v = {
       ...c,
@@ -847,34 +854,7 @@ export default function Site() {
       <div className="empty">{tr("Opening workspace…")}</div>
     ) : section === "dashboard" ? (
       user ? (
-        <div className="dashboardPage">
-          <section className="dashboardIntro">
-            <div>
-              <b>{tr("Dashboard")}</b>
-              <h1>
-                {tr("Welcome")}, {user.name.split(" ")[0]}!
-              </h1>
-              <p>{tr("Choose a tool to get started.")}</p>
-            </div>
-            <div className="buttons">
-              <Link className="btn" href="/help">
-                <Plus size={18} />
-                {tr("New case")}
-              </Link>
-              <Link className="btn light" href="/cases">
-                {tr("My cases")} · {cases.length}
-              </Link>
-            </div>
-          </section>
-          <Tools />
-          <div className="line">
-            <h2>{tr("Explore by topic")}</h2>
-            <Link className="more" href="/explore">
-              {tr("View all guides")} <ArrowRight />
-            </Link>
-          </div>
-          <TopicGrid />
-        </div>
+        <Dashboard name={user.name} cases={cases} pin={pinCase} />
       ) : null
     ) : ["profile", "settings"].includes(section) ? (
       profile
@@ -921,6 +901,7 @@ export default function Site() {
             </div>
             {cases.map((c) => (
               <div className="row case" key={c.id}>
+                <PinCase item={c} change={() => pinCase(c)} />
                 <Link className="more track" href={"/timeline/" + c.id}>
                   {tr("Timeline")}{" "}
                 </Link>
@@ -1008,9 +989,22 @@ export default function Site() {
     );
   return (
     <MotionConfig reducedMotion={prefs.reduce ? "always" : "user"}>
-      <header className={path === "/" ? "landingHead" : undefined}>
+      <header
+        className={path === "/" ? "landingHead" : user ? "signedIn" : undefined}
+      >
         <Logo dashboard={!!user} />
         <nav className={open ? "open" : ""}>
+          {user && (
+            <Link
+              href="/dashboard"
+              aria-current={path === "/dashboard" ? "page" : undefined}
+              className={path === "/dashboard" ? "active" : ""}
+              onClick={() => O(false)}
+            >
+              <LayoutDashboard />
+              {tr("Dashboard")}
+            </Link>
+          )}
           {(path === "/"
             ? ([
                 ["/#how", "How it works", Compass],
